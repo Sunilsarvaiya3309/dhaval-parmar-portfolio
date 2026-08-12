@@ -1,0 +1,984 @@
+"use client";
+
+import { useState } from "react";
+import Image from "next/image";
+import { motion, AnimatePresence } from "framer-motion";
+import {
+  FiArrowUpRight,
+  FiX,
+  FiChevronLeft,
+  FiChevronRight,
+  FiLayers,
+} from "react-icons/fi";
+
+const ORANGE = "#FF4D00";
+const BLACK = "#050505";
+const CREAM = "#F5F3EE";
+const GRAY = "#687386";
+const BORDER = "#D9D6CF";
+
+/* =========================================================
+   TYPES
+========================================================= */
+
+interface GalleryImage {
+  path: string;
+  title: string;
+}
+
+interface Project {
+  id: string;
+  title: string;
+  category: string;
+  description: string;
+  services: string[];
+  gallery: GalleryImage[];
+  link: string;
+  featured?: boolean;
+}
+
+/* =========================================================
+   PROJECT DATA
+========================================================= */
+
+const projects: Project[] = [
+  {
+    id: "01",
+    title: "Logo & Brand Identity",
+    category: "Brand Identity",
+    description:
+      "A collection of logo concepts and visual identities created to give brands a distinctive, memorable and professional presence.",
+
+    services: ["Logo Design", "Visual Identity", "Brand Direction"],
+
+    gallery: [
+      {
+        path: "/profile/images/image.jpg",
+        title: "Brand Identity",
+      },
+      {
+        path: "/profile/images/image1.jpg",
+        title: "Logo Exploration",
+      },
+      {
+        path: "/profile/images/image2.jpg",
+        title: "Brand Mark",
+      },
+    ],
+
+    link: "#",
+    featured: true,
+  },
+
+  {
+    id: "02",
+    title: "Social Media Design",
+    category: "Content Design",
+    description:
+      "Creative social media visuals designed to communicate ideas clearly while maintaining a strong and consistent visual language.",
+
+    services: ["Social Media", "Campaign Design", "Visual Content"],
+
+    gallery: [
+      {
+        path: "/profile/images/image3.jpg",
+        title: "Social Campaign",
+      },
+      {
+        path: "/profile/images/image4.jpg",
+        title: "Instagram Visual",
+      },
+      {
+        path: "/profile/images/image5.jpg",
+        title: "Campaign Artwork",
+      },
+    ],
+
+    link: "#",
+  },
+
+  {
+    id: "03",
+    title: "Creative Visuals",
+    category: "Graphic Design",
+    description:
+      "Experimental visual compositions combining typography, colour and imagery to create engaging digital experiences.",
+
+    services: ["Graphic Design", "Art Direction", "Creative Design"],
+
+    gallery: [
+      {
+        path: "/profile/images/WhatsApp Image 2026-08-10 at 10.15.27 PM (3).jpg",
+        title: "Creative Design",
+      },
+      {
+        path: "/profile/images/WhatsApp Image 2026-08-10 at 10.15.27 PM (4).jpg",
+        title: "Visual Composition",
+      },
+      {
+        path: "/profile/images/WhatsApp Image 2026-08-10 at 10.15.28 PM.jpg",
+        title: "Brand Visual",
+      },
+    ],
+
+    link: "#",
+  },
+];
+
+/* =========================================================
+   COMPONENT
+========================================================= */
+
+export default function Projects() {
+  const [selectedProject, setSelectedProject] = useState<Project | null>(null);
+
+  const [selectedImage, setSelectedImage] = useState<number | null>(null);
+
+  /* =======================================================
+     OPEN GALLERY
+  ======================================================= */
+
+  const openGallery = (project: Project, index: number = 0) => {
+    setSelectedProject(project);
+    setSelectedImage(index);
+  };
+
+  /* =======================================================
+     CLOSE GALLERY
+  ======================================================= */
+
+  const closeGallery = () => {
+    setSelectedProject(null);
+    setSelectedImage(null);
+  };
+
+  /* =======================================================
+     NEXT IMAGE
+  ======================================================= */
+
+  const nextImage = () => {
+    if (!selectedProject || selectedImage === null) return;
+
+    setSelectedImage(
+      selectedImage === selectedProject.gallery.length - 1
+        ? 0
+        : selectedImage + 1,
+    );
+  };
+
+  /* =======================================================
+     PREVIOUS IMAGE
+  ======================================================= */
+
+  const previousImage = () => {
+    if (!selectedProject || selectedImage === null) return;
+
+    setSelectedImage(
+      selectedImage === 0
+        ? selectedProject.gallery.length - 1
+        : selectedImage - 1,
+    );
+  };
+
+  return (
+    <>
+      {/* =====================================================
+          PROJECT SECTION
+      ===================================================== */}
+
+      <section
+        id="projects"
+        className="relative overflow-hidden py-24 md:py-32"
+        style={{
+          backgroundColor: CREAM,
+          color: BLACK,
+        }}
+      >
+        {/* Background glow */}
+
+        <div className="absolute inset-0 pointer-events-none overflow-hidden">
+          <motion.div
+            animate={{
+              scale: [1, 1.1, 1],
+              opacity: [0.04, 0.08, 0.04],
+            }}
+            transition={{
+              duration: 8,
+              repeat: Infinity,
+              ease: "easeInOut",
+            }}
+            className="
+              absolute
+              -top-40
+              -right-40
+              w-[500px]
+              h-[500px]
+              rounded-full
+              blur-[120px]
+            "
+            style={{
+              backgroundColor: ORANGE,
+            }}
+          />
+
+          <motion.div
+            animate={{
+              scale: [1, 1.15, 1],
+              opacity: [0.025, 0.06, 0.025],
+            }}
+            transition={{
+              duration: 10,
+              repeat: Infinity,
+              ease: "easeInOut",
+            }}
+            className="
+              absolute
+              -bottom-60
+              -left-60
+              w-[500px]
+              h-[500px]
+              rounded-full
+              blur-[120px]
+            "
+            style={{
+              backgroundColor: ORANGE,
+            }}
+          />
+        </div>
+
+        {/* ===================================================
+            CONTENT
+        =================================================== */}
+
+        <div className="relative z-10 max-w-7xl mx-auto px-5 md:px-10">
+          {/* =================================================
+              HEADER
+          ================================================= */}
+
+          <motion.div
+            initial={{
+              opacity: 0,
+              y: 40,
+            }}
+            whileInView={{
+              opacity: 1,
+              y: 0,
+            }}
+            viewport={{
+              once: true,
+              amount: 0.2,
+            }}
+            transition={{
+              duration: 0.8,
+            }}
+            className="
+              grid
+              lg:grid-cols-[1fr_420px]
+              gap-10
+              items-end
+              mb-20
+            "
+          >
+            {/* Heading */}
+
+            <div>
+              <div className="flex items-center gap-4 mb-7">
+                <span
+                  className="w-12 h-[2px]"
+                  style={{
+                    backgroundColor: ORANGE,
+                  }}
+                />
+
+                <span
+                  className="
+                    text-xs
+                    md:text-sm
+                    uppercase
+                    tracking-[0.3em]
+                    font-bold
+                  "
+                  style={{
+                    color: GRAY,
+                  }}
+                >
+                  Selected Work
+                </span>
+              </div>
+
+              <h2
+                className="
+                  text-[clamp(4rem,10vw,9rem)]
+                  font-black
+                  uppercase
+                  tracking-[-0.075em]
+                  leading-[0.78]
+                "
+              >
+                MY
+                <br />
+                <span
+                  style={{
+                    color: ORANGE,
+                  }}
+                >
+                  WORK.
+                </span>
+              </h2>
+            </div>
+
+            {/* Intro */}
+
+            <motion.div
+              initial={{
+                opacity: 0,
+                x: 40,
+              }}
+              whileInView={{
+                opacity: 1,
+                x: 0,
+              }}
+              viewport={{
+                once: true,
+              }}
+              transition={{
+                duration: 0.8,
+                delay: 0.15,
+              }}
+              className="lg:pb-2"
+            >
+              <p
+                className="text-base md:text-lg leading-relaxed"
+                style={{
+                  color: GRAY,
+                }}
+              >
+                A selection of visual work covering logo design, brand identity,
+                social media and creative direction.
+              </p>
+
+              <div className="flex items-center gap-3 mt-7">
+                <div
+                  className="
+                    w-10
+                    h-10
+                    rounded-full
+                    flex
+                    items-center
+                    justify-center
+                  "
+                  style={{
+                    backgroundColor: BLACK,
+                    color: CREAM,
+                  }}
+                >
+                  <FiLayers />
+                </div>
+
+                <span
+                  className="
+                    text-xs
+                    uppercase
+                    tracking-[0.18em]
+                    font-bold
+                  "
+                  style={{
+                    color: GRAY,
+                  }}
+                >
+                  Visual design portfolio
+                </span>
+              </div>
+            </motion.div>
+          </motion.div>
+
+          {/* =================================================
+              PROJECTS
+          ================================================= */}
+
+          <div className="space-y-28 md:space-y-40">
+            {projects.map((project, projectIndex) => (
+              <motion.article
+                key={project.id}
+                initial={{
+                  opacity: 0,
+                  y: 70,
+                }}
+                whileInView={{
+                  opacity: 1,
+                  y: 0,
+                }}
+                viewport={{
+                  once: true,
+                  amount: 0.12,
+                }}
+                transition={{
+                  duration: 0.8,
+                  delay: projectIndex * 0.08,
+                }}
+                className="group"
+              >
+                {/* Project heading */}
+
+                <div
+                  className="
+                    flex
+                    flex-col
+                    md:flex-row
+                    md:items-end
+                    justify-between
+                    gap-6
+                    mb-8
+                  "
+                >
+                  <div className="flex items-start gap-5">
+                    <span
+                      className="
+                        text-sm
+                        font-black
+                        tracking-[0.2em]
+                        pt-2
+                      "
+                      style={{
+                        color: ORANGE,
+                      }}
+                    >
+                      {project.id}
+                    </span>
+
+                    <div>
+                      <p
+                        className="
+                          text-xs
+                          uppercase
+                          tracking-[0.25em]
+                          font-bold
+                          mb-2
+                        "
+                        style={{
+                          color: GRAY,
+                        }}
+                      >
+                        {project.category}
+                      </p>
+
+                      <h3
+                        className="
+                          text-3xl
+                          md:text-5xl
+                          font-black
+                          tracking-[-0.04em]
+                        "
+                      >
+                        {project.title}
+                      </h3>
+                    </div>
+                  </div>
+
+                  {project.link !== "#" && (
+                    <motion.a
+                      href={project.link}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      whileHover={{
+                        x: 6,
+                      }}
+                      className="
+                        inline-flex
+                        items-center
+                        gap-2
+                        text-sm
+                        font-bold
+                        uppercase
+                        tracking-[0.15em]
+                      "
+                    >
+                      View Project
+                      <FiArrowUpRight
+                        style={{
+                          color: ORANGE,
+                        }}
+                      />
+                    </motion.a>
+                  )}
+                </div>
+
+                {/* Description */}
+
+                <div
+                  className="
+                    grid
+                    lg:grid-cols-[260px_1fr]
+                    gap-8
+                    mb-8
+                  "
+                >
+                  <p
+                    className="
+                      text-sm
+                      md:text-base
+                      leading-relaxed
+                    "
+                    style={{
+                      color: GRAY,
+                    }}
+                  >
+                    {project.description}
+                  </p>
+
+                  <div className="flex flex-wrap gap-x-6 gap-y-2 items-center">
+                    {project.services.map((service) => (
+                      <span
+                        key={service}
+                        className="text-xs md:text-sm font-semibold"
+                        style={{
+                          color: GRAY,
+                        }}
+                      >
+                        {service}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+
+                {/* =================================================
+                    GALLERY
+                ================================================= */}
+
+                <div
+                  className="
+                    grid
+                    grid-cols-2
+                    lg:grid-cols-3
+                    gap-3
+                    md:gap-5
+                  "
+                >
+                  {project.gallery.map((image, imageIndex) => (
+                    <motion.button
+                      key={image.path}
+                      type="button"
+                      onClick={() => openGallery(project, imageIndex)}
+                      whileHover={{
+                        y: -8,
+                      }}
+                      whileTap={{
+                        scale: 0.98,
+                      }}
+                      className={`
+                        group/image
+                        relative
+                        overflow-hidden
+                        bg-[#E9E6DF]
+                        text-left
+                        cursor-pointer
+                        ${imageIndex === 0 ? "col-span-2 lg:col-span-1" : ""}
+                      `}
+                    >
+                      <div className="relative aspect-[4/3] overflow-hidden">
+                        <Image
+                          src={image.path}
+                          alt={`${project.title} — ${image.title}`}
+                          fill
+                          sizes="(max-width: 768px) 50vw, 33vw"
+                          className="
+                            object-cover
+                            transition-transform
+                            duration-700
+                            ease-out
+                            group-hover/image:scale-105
+                          "
+                        />
+
+                        {/* Overlay */}
+
+                        <div
+                          className="
+                            absolute
+                            inset-0
+                            bg-black/0
+                            group-hover/image:bg-black/20
+                            transition-colors
+                            duration-500
+                          "
+                        />
+
+                        {/* Open button */}
+
+                        <div
+                          className="
+                            absolute
+                            right-4
+                            top-4
+                            w-11
+                            h-11
+                            rounded-full
+                            bg-white
+                            flex
+                            items-center
+                            justify-center
+                            opacity-0
+                            translate-y-2
+                            group-hover/image:opacity-100
+                            group-hover/image:translate-y-0
+                            transition-all
+                            duration-300
+                          "
+                        >
+                          <FiArrowUpRight
+                            style={{
+                              color: BLACK,
+                            }}
+                          />
+                        </div>
+
+                        {/* Bottom info */}
+
+                        <div
+                          className="
+                            absolute
+                            left-4
+                            right-4
+                            bottom-4
+                            flex
+                            items-end
+                            justify-between
+                            opacity-0
+                            translate-y-3
+                            group-hover/image:opacity-100
+                            group-hover/image:translate-y-0
+                            transition-all
+                            duration-300
+                          "
+                        >
+                          <span
+                            className="
+                              text-white
+                              text-xs
+                              uppercase
+                              tracking-[0.18em]
+                              font-bold
+                            "
+                          >
+                            {image.title}
+                          </span>
+
+                          <span className="text-white text-xs">
+                            {String(imageIndex + 1).padStart(2, "0")}
+                          </span>
+                        </div>
+                      </div>
+                    </motion.button>
+                  ))}
+                </div>
+
+                {/* Project footer */}
+
+                <div className="mt-6 flex items-center justify-between">
+                  <span
+                    className="
+                      text-xs
+                      uppercase
+                      tracking-[0.2em]
+                      font-bold
+                    "
+                    style={{
+                      color: GRAY,
+                    }}
+                  >
+                    {project.gallery.length} Visuals
+                  </span>
+
+                  <button
+                    type="button"
+                    onClick={() => openGallery(project)}
+                    className="
+                      flex
+                      items-center
+                      gap-2
+                      text-xs
+                      uppercase
+                      tracking-[0.18em]
+                      font-bold
+                      cursor-pointer
+                    "
+                  >
+                    Explore Gallery
+                    <span
+                      className="
+                        w-7
+                        h-7
+                        rounded-full
+                        flex
+                        items-center
+                        justify-center
+                        transition-all
+                        hover:translate-x-1
+                      "
+                      style={{
+                        backgroundColor: BLACK,
+                        color: CREAM,
+                      }}
+                    >
+                      <FiArrowUpRight />
+                    </span>
+                  </button>
+                </div>
+              </motion.article>
+            ))}
+          </div>
+
+          {/* =================================================
+              BOTTOM STATEMENT
+          ================================================= */}
+
+          <motion.div
+            initial={{
+              opacity: 0,
+              y: 30,
+            }}
+            whileInView={{
+              opacity: 1,
+              y: 0,
+            }}
+            viewport={{
+              once: true,
+            }}
+            transition={{
+              duration: 0.8,
+            }}
+            className="mt-32 md:mt-44 pt-10 border-t"
+            style={{
+              borderColor: BORDER,
+            }}
+          >
+            <div className="flex flex-col md:flex-row gap-8 justify-between items-start">
+              <p
+                className="
+                  text-xs
+                  uppercase
+                  tracking-[0.25em]
+                  font-bold
+                "
+                style={{
+                  color: ORANGE,
+                }}
+              >
+                More than design
+              </p>
+
+              <p
+                className="
+                  max-w-2xl
+                  text-xl
+                  md:text-3xl
+                  font-semibold
+                  leading-tight
+                  tracking-tight
+                "
+              >
+                I create visual identities that help brands look distinctive,
+                communicate clearly and stay memorable.
+              </p>
+            </div>
+          </motion.div>
+        </div>
+      </section>
+
+      {/* =====================================================
+          FULLSCREEN GALLERY
+      ===================================================== */}
+
+      <AnimatePresence>
+        {selectedProject && selectedImage !== null && (
+          <motion.div
+            initial={{
+              opacity: 0,
+            }}
+            animate={{
+              opacity: 1,
+            }}
+            exit={{
+              opacity: 0,
+            }}
+            className="
+              fixed
+              inset-0
+              z-[200]
+              bg-black/95
+              flex
+              items-center
+              justify-center
+              p-4
+              md:p-10
+            "
+            onClick={closeGallery}
+          >
+            {/* Close */}
+
+            <button
+              type="button"
+              onClick={closeGallery}
+              className="
+                absolute
+                top-5
+                right-5
+                md:top-8
+                md:right-8
+                z-30
+                w-12
+                h-12
+                rounded-full
+                bg-white
+                text-black
+                flex
+                items-center
+                justify-center
+                cursor-pointer
+                hover:bg-[#FF4D00]
+                hover:text-white
+                transition-colors
+              "
+              aria-label="Close gallery"
+            >
+              <FiX className="text-xl" />
+            </button>
+
+            {/* Previous */}
+
+            {selectedProject.gallery.length > 1 && (
+              <button
+                type="button"
+                onClick={(event) => {
+                  event.stopPropagation();
+                  previousImage();
+                }}
+                className="
+                  absolute
+                  left-4
+                  md:left-8
+                  top-1/2
+                  -translate-y-1/2
+                  z-30
+                  w-12
+                  h-12
+                  rounded-full
+                  bg-white
+                  text-black
+                  flex
+                  items-center
+                  justify-center
+                  cursor-pointer
+                  hover:bg-[#FF4D00]
+                  hover:text-white
+                  transition-colors
+                "
+                aria-label="Previous image"
+              >
+                <FiChevronLeft className="text-xl" />
+              </button>
+            )}
+
+            {/* Main image */}
+
+            <motion.div
+              key={selectedProject.gallery[selectedImage].path}
+              initial={{
+                opacity: 0,
+                scale: 0.94,
+              }}
+              animate={{
+                opacity: 1,
+                scale: 1,
+              }}
+              exit={{
+                opacity: 0,
+                scale: 0.94,
+              }}
+              transition={{
+                duration: 0.3,
+              }}
+              className="
+                relative
+                max-w-6xl
+                max-h-[85vh]
+                flex
+                flex-col
+                items-center
+              "
+              onClick={(event) => event.stopPropagation()}
+            >
+              <div className="relative w-[90vw] max-w-6xl h-[70vh]">
+                <Image
+                  src={selectedProject.gallery[selectedImage].path}
+                  alt={selectedProject.gallery[selectedImage].title}
+                  fill
+                  priority
+                  sizes="90vw"
+                  className="object-contain select-none"
+                />
+              </div>
+
+              <div className="mt-5 text-center">
+                <p className="text-white text-sm font-bold">
+                  {selectedProject.gallery[selectedImage].title}
+                </p>
+
+                <p className="text-white/50 text-xs mt-1">
+                  {selectedImage + 1} / {selectedProject.gallery.length}
+                </p>
+              </div>
+            </motion.div>
+
+            {/* Next */}
+
+            {selectedProject.gallery.length > 1 && (
+              <button
+                type="button"
+                onClick={(event) => {
+                  event.stopPropagation();
+                  nextImage();
+                }}
+                className="
+                  absolute
+                  right-4
+                  md:right-8
+                  top-1/2
+                  -translate-y-1/2
+                  z-30
+                  w-12
+                  h-12
+                  rounded-full
+                  bg-white
+                  text-black
+                  flex
+                  items-center
+                  justify-center
+                  cursor-pointer
+                  hover:bg-[#FF4D00]
+                  hover:text-white
+                  transition-colors
+                "
+                aria-label="Next image"
+              >
+                <FiChevronRight className="text-xl" />
+              </button>
+            )}
+
+            {/* Project label */}
+
+            <div className="absolute left-5 bottom-5 md:left-8 md:bottom-8">
+              <p className="text-[#FF4D00] text-xs uppercase tracking-[0.25em] font-bold">
+                {selectedProject.id} / {selectedProject.category}
+              </p>
+
+              <p className="text-white text-lg md:text-2xl font-black mt-1">
+                {selectedProject.title}
+              </p>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </>
+  );
+}
