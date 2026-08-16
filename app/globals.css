@@ -1,20 +1,52 @@
 @import "tailwindcss";
 
+/* =========================================================
+   ROOT
+========================================================= */
+
 :root {
   --font-main: "Poppins", sans-serif;
   --font-mono: "JetBrains Mono", monospace;
 }
+
+/* =========================================================
+   THEME
+========================================================= */
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
 }
 
+/* =========================================================
+   BODY
+========================================================= */
+
+html {
+  background: #000;
+  color-scheme: dark;
+}
+
 body {
+  margin: 0;
   background: #000;
   color: white;
   font-family: var(--font-main);
+
+  /* Prevent horizontal overflow */
+  overflow-x: hidden;
+
+  /* Better mobile rendering */
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+
+  /* Avoid browser text selection during aggressive touch scrolling */
+  -webkit-tap-highlight-color: transparent;
 }
+
+/* =========================================================
+   FONTS
+========================================================= */
 
 .heading-font {
   font-family: var(--font-main);
@@ -24,30 +56,64 @@ body {
   font-family: var(--font-mono);
 }
 
+/* =========================================================
+   GRID BACKGROUND
+========================================================= */
+
 .grid-hover-bg {
   position: absolute;
   inset: 0;
+
   z-index: 0;
 
   display: grid;
+
   grid-template-columns: repeat(20, 1fr);
   grid-template-rows: repeat(20, 1fr);
 
   pointer-events: none;
+
+  /* Don't force GPU compositing */
+  contain: paint;
 }
+
+/* =========================================================
+   GRID BOX
+========================================================= */
 
 .grid-box {
   border: 1px solid rgba(255, 0, 0, 0.08);
+
+  /* Important: no will-change */
+  /* Important: no backdrop-filter */
 }
+
+/* =========================================================
+   MOBILE GRID
+========================================================= */
 
 @media (max-width: 768px) {
   .grid-hover-bg {
     grid-template-columns: repeat(10, 1fr);
     grid-template-rows: repeat(10, 1fr);
+
+    /*
+      Reduce rendering area on mobile.
+      This keeps the grid simple while scrolling.
+    */
+    contain: strict;
+  }
+
+  .grid-box {
+    border-color: rgba(255, 0, 0, 0.05);
   }
 }
 
-@media (hover: hover) {
+/* =========================================================
+   DESKTOP HOVER ONLY
+========================================================= */
+
+@media (hover: hover) and (pointer: fine) {
   .grid-box {
     pointer-events: auto;
   }
@@ -55,5 +121,20 @@ body {
   .grid-box:hover {
     background: rgba(228, 138, 138, 0.6);
     box-shadow: 0 0 20px rgb(217, 106, 106);
+  }
+}
+
+/* =========================================================
+   REDUCE MOTION
+========================================================= */
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
 }

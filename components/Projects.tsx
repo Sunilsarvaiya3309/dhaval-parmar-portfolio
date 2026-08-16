@@ -43,11 +43,19 @@ import image29 from "../public/profile/images/image-gallary (29).jpeg";
 import image30 from "../public/profile/images/image-gallary (30).jpeg";
 import image31 from "../public/profile/images/image-gallary (31).jpeg";
 
+// ============================================================
+// COLORS
+// ============================================================
+
 const ORANGE = "#FF4D00";
 const BLACK = "#050505";
 const CREAM = "#F5F3EE";
 const GRAY = "#687386";
 const BORDER = "#D9D6CF";
+
+// ============================================================
+// TYPES
+// ============================================================
 
 interface GalleryImage {
   path: any;
@@ -64,6 +72,10 @@ interface Project {
   link: string;
   featured?: boolean;
 }
+
+// ============================================================
+// PROJECT DATA
+// ============================================================
 
 const projects: Project[] = [
   {
@@ -135,31 +147,36 @@ const projects: Project[] = [
   },
 ];
 
+// ============================================================
+// COMPONENT
+// ============================================================
+
 export default function Projects() {
   const [selectedProject, setSelectedProject] = useState<Project | null>(null);
+
   const [selectedImage, setSelectedImage] = useState<number | null>(null);
 
-  /* =========================================================
-     OPEN GALLERY
-  ========================================================= */
+  // ==========================================================
+  // OPEN GALLERY
+  // ==========================================================
 
   const openGallery = useCallback((project: Project, index: number = 0) => {
     setSelectedProject(project);
     setSelectedImage(index);
   }, []);
 
-  /* =========================================================
-     CLOSE GALLERY
-  ========================================================= */
+  // ==========================================================
+  // CLOSE GALLERY
+  // ==========================================================
 
   const closeGallery = useCallback(() => {
     setSelectedProject(null);
     setSelectedImage(null);
   }, []);
 
-  /* =========================================================
-     NEXT IMAGE
-  ========================================================= */
+  // ==========================================================
+  // NEXT IMAGE
+  // ==========================================================
 
   const nextImage = useCallback(() => {
     setSelectedImage((current) => {
@@ -171,9 +188,9 @@ export default function Projects() {
     });
   }, [selectedProject]);
 
-  /* =========================================================
-     PREVIOUS IMAGE
-  ========================================================= */
+  // ==========================================================
+  // PREVIOUS IMAGE
+  // ==========================================================
 
   const previousImage = useCallback(() => {
     setSelectedImage((current) => {
@@ -185,22 +202,23 @@ export default function Projects() {
     });
   }, [selectedProject]);
 
-  /* =========================================================
-     LOCK BODY SCROLL
-  ========================================================= */
+  // ==========================================================
+  // LOCK BODY SCROLL WHEN GALLERY IS OPEN
+  // ==========================================================
 
   useEffect(() => {
     if (!selectedProject) {
       document.body.style.overflow = "";
       document.body.style.paddingRight = "";
+
       return;
     }
 
-    const scrollbarWidth =
-      window.innerWidth - document.documentElement.clientWidth;
-
     const originalOverflow = document.body.style.overflow;
     const originalPaddingRight = document.body.style.paddingRight;
+
+    const scrollbarWidth =
+      window.innerWidth - document.documentElement.clientWidth;
 
     document.body.style.overflow = "hidden";
 
@@ -214,9 +232,9 @@ export default function Projects() {
     };
   }, [selectedProject]);
 
-  /* =========================================================
-     KEYBOARD CONTROLS
-  ========================================================= */
+  // ==========================================================
+  // KEYBOARD CONTROLS
+  // ==========================================================
 
   useEffect(() => {
     if (!selectedProject) return;
@@ -242,17 +260,20 @@ export default function Projects() {
     };
   }, [selectedProject, closeGallery, nextImage, previousImage]);
 
+  // ==========================================================
+  // RENDER
+  // ==========================================================
+
   return (
     <>
-      {/* =====================================================
+      {/* ======================================================
           PROJECT SECTION
-      ===================================================== */}
+      ====================================================== */}
 
       <section
         id="projects"
         className="
           relative
-          isolate
           overflow-hidden
           py-24
           md:py-32
@@ -260,49 +281,17 @@ export default function Projects() {
         style={{
           backgroundColor: CREAM,
           color: BLACK,
+
+          // Helps browser skip rendering far-away content.
+          contentVisibility: "auto",
+
+          // Prevents layout jumping with content-visibility.
+          containIntrinsicSize: "3000px",
         }}
       >
-        {/* ===================================================
-            BACKGROUND GLOW
-        =================================================== */}
-
-        <div className="absolute inset-0 pointer-events-none -z-10 overflow-hidden">
-          <div
-            className="
-              absolute
-              -top-40
-              -right-40
-              w-[500px]
-              h-[500px]
-              rounded-full
-              blur-[120px]
-              opacity-[0.05]
-            "
-            style={{
-              backgroundColor: ORANGE,
-            }}
-          />
-
-          <div
-            className="
-              absolute
-              -bottom-60
-              -left-60
-              w-[500px]
-              h-[500px]
-              rounded-full
-              blur-[120px]
-              opacity-[0.04]
-            "
-            style={{
-              backgroundColor: ORANGE,
-            }}
-          />
-        </div>
-
-        {/* ===================================================
+        {/* ====================================================
             CONTENT
-        =================================================== */}
+        ==================================================== */}
 
         <div
           className="
@@ -314,20 +303,26 @@ export default function Projects() {
             md:px-10
           "
         >
-          {/* =================================================
+          {/* ==================================================
               HEADER
-          ================================================= */}
+          ================================================== */}
 
           <motion.div
-            initial={{ opacity: 0, y: 25 }}
-            whileInView={{ opacity: 1, y: 0 }}
+            initial={{
+              opacity: 0,
+              y: 25,
+            }}
+            whileInView={{
+              opacity: 1,
+              y: 0,
+            }}
             viewport={{
               once: true,
               amount: 0.1,
               margin: "0px 0px -10% 0px",
             }}
             transition={{
-              duration: 0.7,
+              duration: 0.6,
               ease: "easeOut",
             }}
             className="
@@ -336,10 +331,11 @@ export default function Projects() {
               gap-10
               items-end
               mb-20
-              transform-gpu
             "
           >
-            {/* Heading */}
+            {/* =================================================
+                HEADING
+            ================================================= */}
 
             <div>
               <div className="flex items-center gap-4 mb-7">
@@ -387,27 +383,36 @@ export default function Projects() {
               </h2>
             </div>
 
-            {/* Intro */}
+            {/* =================================================
+                INTRO
+            ================================================= */}
 
             <motion.div
-              initial={{ opacity: 0, x: 20 }}
-              whileInView={{ opacity: 1, x: 0 }}
+              initial={{
+                opacity: 0,
+                x: 20,
+              }}
+              whileInView={{
+                opacity: 1,
+                x: 0,
+              }}
               viewport={{
                 once: true,
                 amount: 0.1,
               }}
               transition={{
-                duration: 0.7,
+                duration: 0.6,
                 delay: 0.1,
                 ease: "easeOut",
               }}
-              className="
-                lg:pb-2
-                transform-gpu
-              "
+              className="lg:pb-2"
             >
               <p
-                className="text-base md:text-lg leading-relaxed"
+                className="
+                  text-base
+                  md:text-lg
+                  leading-relaxed
+                "
                 style={{
                   color: GRAY,
                 }}
@@ -452,9 +457,9 @@ export default function Projects() {
             </motion.div>
           </motion.div>
 
-          {/* =================================================
+          {/* ==================================================
               PROJECTS
-          ================================================= */}
+          ================================================== */}
 
           <div className="space-y-28 md:space-y-40">
             {projects.map((project, projectIndex) => (
@@ -462,7 +467,7 @@ export default function Projects() {
                 key={project.id}
                 initial={{
                   opacity: 0,
-                  y: 35,
+                  y: 25,
                 }}
                 whileInView={{
                   opacity: 1,
@@ -470,19 +475,15 @@ export default function Projects() {
                 }}
                 viewport={{
                   once: true,
-                  amount: 0.08,
+                  amount: 0.05,
                   margin: "0px 0px -10% 0px",
                 }}
                 transition={{
-                  duration: 0.7,
-                  delay: Math.min(projectIndex * 0.05, 0.15),
+                  duration: 0.6,
+                  delay: Math.min(projectIndex * 0.05, 0.1),
                   ease: "easeOut",
                 }}
-                className="
-                  group
-                  transform-gpu
-                  [backface-visibility:hidden]
-                "
+                className="group"
               >
                 {/* =================================================
                     PROJECT HEADING
@@ -544,13 +545,10 @@ export default function Projects() {
                   </div>
 
                   {project.link !== "#" && (
-                    <motion.a
+                    <a
                       href={project.link}
                       target="_blank"
                       rel="noopener noreferrer"
-                      whileHover={{
-                        x: 6,
-                      }}
                       className="
                         inline-flex
                         items-center
@@ -567,7 +565,7 @@ export default function Projects() {
                           color: ORANGE,
                         }}
                       />
-                    </motion.a>
+                    </a>
                   )}
                 </div>
 
@@ -596,11 +594,23 @@ export default function Projects() {
                     {project.description}
                   </p>
 
-                  <div className="flex flex-wrap gap-x-6 gap-y-2 items-center">
+                  <div
+                    className="
+                      flex
+                      flex-wrap
+                      gap-x-6
+                      gap-y-2
+                      items-center
+                    "
+                  >
                     {project.services.map((service) => (
                       <span
                         key={service}
-                        className="text-xs md:text-sm font-semibold"
+                        className="
+                          text-xs
+                          md:text-sm
+                          font-semibold
+                        "
                         style={{
                           color: GRAY,
                         }}
@@ -625,16 +635,10 @@ export default function Projects() {
                   "
                 >
                   {project.gallery.map((image, imageIndex) => (
-                    <motion.button
+                    <button
                       key={`${project.id}-${imageIndex}`}
                       type="button"
                       onClick={() => openGallery(project, imageIndex)}
-                      whileHover={{
-                        y: -6,
-                      }}
-                      whileTap={{
-                        scale: 0.98,
-                      }}
                       className={`
                         group/image
                         relative
@@ -642,17 +646,19 @@ export default function Projects() {
                         bg-[#E9E6DF]
                         text-left
                         cursor-pointer
-                        transform-gpu
-                        [backface-visibility:hidden]
+                        touch-manipulation
                         ${imageIndex === 0 ? "col-span-2 lg:col-span-1" : ""}
                       `}
                     >
+                      {/* =================================================
+                          IMAGE CONTAINER
+                      ================================================= */}
+
                       <div
                         className="
                           relative
                           aspect-[4/3]
                           overflow-hidden
-                          transform-gpu
                         "
                       >
                         <Image
@@ -664,10 +670,12 @@ export default function Projects() {
                             (max-width: 1200px) 33vw,
                             400px
                           "
+                          quality={70}
+                          loading="lazy"
+                          decoding="async"
                           className="
                             object-cover
                             select-none
-                            transform-gpu
                             transition-transform
                             duration-700
                             ease-out
@@ -675,7 +683,9 @@ export default function Projects() {
                           "
                         />
 
-                        {/* Overlay */}
+                        {/* =================================================
+                            OVERLAY
+                        ================================================= */}
 
                         <div
                           className="
@@ -689,7 +699,9 @@ export default function Projects() {
                           "
                         />
 
-                        {/* Open button */}
+                        {/* =================================================
+                            OPEN ICON
+                        ================================================= */}
 
                         <div
                           className="
@@ -719,7 +731,9 @@ export default function Projects() {
                           />
                         </div>
 
-                        {/* Bottom info */}
+                        {/* =================================================
+                            IMAGE INFO
+                        ================================================= */}
 
                         <div
                           className="
@@ -756,7 +770,7 @@ export default function Projects() {
                           </span>
                         </div>
                       </div>
-                    </motion.button>
+                    </button>
                   ))}
                 </div>
 
@@ -764,7 +778,14 @@ export default function Projects() {
                     PROJECT FOOTER
                 ================================================= */}
 
-                <div className="mt-6 flex items-center justify-between">
+                <div
+                  className="
+                    mt-6
+                    flex
+                    items-center
+                    justify-between
+                  "
+                >
                   <span
                     className="
                       text-xs
@@ -818,14 +839,14 @@ export default function Projects() {
             ))}
           </div>
 
-          {/* =================================================
+          {/* ==================================================
               BOTTOM STATEMENT
-          ================================================= */}
+          ================================================== */}
 
           <motion.div
             initial={{
               opacity: 0,
-              y: 25,
+              y: 20,
             }}
             whileInView={{
               opacity: 1,
@@ -833,10 +854,10 @@ export default function Projects() {
             }}
             viewport={{
               once: true,
-              amount: 0.1,
+              amount: 0.05,
             }}
             transition={{
-              duration: 0.7,
+              duration: 0.6,
               ease: "easeOut",
             }}
             className="
@@ -844,7 +865,6 @@ export default function Projects() {
               md:mt-44
               pt-10
               border-t
-              transform-gpu
             "
             style={{
               borderColor: BORDER,
@@ -922,13 +942,12 @@ export default function Projects() {
               justify-center
               p-4
               md:p-10
-              transform-gpu
             "
             onClick={closeGallery}
           >
-            {/* =================================================
-                CLOSE
-            ================================================= */}
+            {/* ==================================================
+                CLOSE BUTTON
+            ================================================== */}
 
             <button
               type="button"
@@ -958,9 +977,9 @@ export default function Projects() {
               <FiX className="text-xl" />
             </button>
 
-            {/* =================================================
-                PREVIOUS
-            ================================================= */}
+            {/* ==================================================
+                PREVIOUS BUTTON
+            ================================================== */}
 
             {selectedProject.gallery.length > 1 && (
               <button
@@ -995,9 +1014,9 @@ export default function Projects() {
               </button>
             )}
 
-            {/* =================================================
+            {/* ==================================================
                 MAIN IMAGE
-            ================================================= */}
+            ================================================== */}
 
             <div
               className="
@@ -1007,7 +1026,6 @@ export default function Projects() {
                 flex
                 flex-col
                 items-center
-                transform-gpu
               "
               onClick={(event) => event.stopPropagation()}
             >
@@ -1016,26 +1034,21 @@ export default function Projects() {
                   key={`${selectedProject.id}-${selectedImage}`}
                   initial={{
                     opacity: 0,
-                    scale: 0.97,
                   }}
                   animate={{
                     opacity: 1,
-                    scale: 1,
                   }}
                   exit={{
                     opacity: 0,
-                    scale: 0.97,
                   }}
                   transition={{
-                    duration: 0.2,
-                    ease: "easeOut",
+                    duration: 0.15,
                   }}
                   className="
                     relative
                     w-[90vw]
                     max-w-6xl
                     h-[70vh]
-                    transform-gpu
                   "
                 >
                   <Image
@@ -1044,6 +1057,7 @@ export default function Projects() {
                     fill
                     priority
                     sizes="90vw"
+                    quality={80}
                     className="
                       object-contain
                       select-none
@@ -1051,6 +1065,10 @@ export default function Projects() {
                   />
                 </motion.div>
               </AnimatePresence>
+
+              {/* ==================================================
+                  IMAGE INFO
+              ================================================== */}
 
               <div className="mt-5 text-center">
                 <p className="text-white text-sm font-bold">
@@ -1063,9 +1081,9 @@ export default function Projects() {
               </div>
             </div>
 
-            {/* =================================================
-                NEXT
-            ================================================= */}
+            {/* ==================================================
+                NEXT BUTTON
+            ================================================== */}
 
             {selectedProject.gallery.length > 1 && (
               <button
@@ -1100,11 +1118,19 @@ export default function Projects() {
               </button>
             )}
 
-            {/* =================================================
+            {/* ==================================================
                 PROJECT LABEL
-            ================================================= */}
+            ================================================== */}
 
-            <div className="absolute left-5 bottom-5 md:left-8 md:bottom-8">
+            <div
+              className="
+                absolute
+                left-5
+                bottom-5
+                md:left-8
+                md:bottom-8
+              "
+            >
               <p
                 className="
                   text-[#FF4D00]
@@ -1117,7 +1143,15 @@ export default function Projects() {
                 {selectedProject.id} / {selectedProject.category}
               </p>
 
-              <p className="text-white text-lg md:text-2xl font-black mt-1">
+              <p
+                className="
+                  text-white
+                  text-lg
+                  md:text-2xl
+                  font-black
+                  mt-1
+                "
+              >
                 {selectedProject.title}
               </p>
             </div>
