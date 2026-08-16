@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useCallback } from "react";
 import Image from "next/image";
 import { motion, AnimatePresence } from "framer-motion";
 import {
@@ -10,6 +10,7 @@ import {
   FiChevronRight,
   FiLayers,
 } from "react-icons/fi";
+
 import image1 from "../public/profile/images/image-gallary (1).jpeg";
 import image2 from "../public/profile/images/image-gallary (2).jpeg";
 import image3 from "../public/profile/images/image-gallary (3).jpeg";
@@ -48,10 +49,6 @@ const CREAM = "#F5F3EE";
 const GRAY = "#687386";
 const BORDER = "#D9D6CF";
 
-/* =========================================================
-   TYPES
-========================================================= */
-
 interface GalleryImage {
   path: any;
   title: string;
@@ -68,10 +65,6 @@ interface Project {
   featured?: boolean;
 }
 
-/* =========================================================
-   PROJECT DATA
-========================================================= */
-
 const projects: Project[] = [
   {
     id: "01",
@@ -80,7 +73,6 @@ const projects: Project[] = [
     description:
       "A collection of logo concepts and visual identities created to give brands a distinctive, memorable and professional presence.",
     services: ["Logo Design", "Visual Identity", "Brand Direction"],
-
     gallery: [
       { path: image18, title: "Brand Identity 01" },
       { path: image19, title: "Brand Identity 02" },
@@ -93,7 +85,6 @@ const projects: Project[] = [
       { path: image25, title: "Brand Identity 09" },
       { path: image23, title: "Brand Identity 10" },
     ],
-
     link: "#",
     featured: true,
   },
@@ -105,7 +96,6 @@ const projects: Project[] = [
     description:
       "Creative social media visuals designed to communicate ideas clearly while maintaining a strong and consistent visual language.",
     services: ["Social Media", "Campaign Design", "Visual Content"],
-
     gallery: [
       { path: image1, title: "Social Media 01" },
       { path: image2, title: "Social Media 02" },
@@ -118,7 +108,6 @@ const projects: Project[] = [
       { path: image9, title: "Social Media 09" },
       { path: image10, title: "Social Media 10" },
     ],
-
     link: "#",
   },
 
@@ -129,7 +118,6 @@ const projects: Project[] = [
     description:
       "Experimental visual compositions combining typography, colour and imagery to create engaging digital experiences.",
     services: ["Graphic Design", "Art Direction", "Creative Design"],
-
     gallery: [
       { path: image11, title: "Creative Visual 01" },
       { path: image12, title: "Creative Visual 02" },
@@ -143,76 +131,116 @@ const projects: Project[] = [
       { path: image28, title: "Creative Visual 10" },
       { path: image31, title: "Creative Visual 11" },
     ],
-
     link: "#",
   },
 ];
-/* =========================================================
-   COMPONENT
-========================================================= */
 
 export default function Projects() {
   const [selectedProject, setSelectedProject] = useState<Project | null>(null);
-
   const [selectedImage, setSelectedImage] = useState<number | null>(null);
 
-  /* =======================================================
+  /* =========================================================
      OPEN GALLERY
-  ======================================================= */
+  ========================================================= */
 
-  const openGallery = (project: Project, index: number = 0) => {
+  const openGallery = useCallback((project: Project, index: number = 0) => {
     setSelectedProject(project);
     setSelectedImage(index);
-  };
+  }, []);
+
+  /* =========================================================
+     CLOSE GALLERY
+  ========================================================= */
+
+  const closeGallery = useCallback(() => {
+    setSelectedProject(null);
+    setSelectedImage(null);
+  }, []);
+
+  /* =========================================================
+     NEXT IMAGE
+  ========================================================= */
+
+  const nextImage = useCallback(() => {
+    setSelectedImage((current) => {
+      if (!selectedProject || current === null) {
+        return current;
+      }
+
+      return current === selectedProject.gallery.length - 1 ? 0 : current + 1;
+    });
+  }, [selectedProject]);
+
+  /* =========================================================
+     PREVIOUS IMAGE
+  ========================================================= */
+
+  const previousImage = useCallback(() => {
+    setSelectedImage((current) => {
+      if (!selectedProject || current === null) {
+        return current;
+      }
+
+      return current === 0 ? selectedProject.gallery.length - 1 : current - 1;
+    });
+  }, [selectedProject]);
+
+  /* =========================================================
+     LOCK BODY SCROLL
+  ========================================================= */
 
   useEffect(() => {
-    if (selectedProject) {
-      document.body.style.overflow = "hidden";
-    } else {
+    if (!selectedProject) {
       document.body.style.overflow = "";
+      document.body.style.paddingRight = "";
+      return;
+    }
+
+    const scrollbarWidth =
+      window.innerWidth - document.documentElement.clientWidth;
+
+    const originalOverflow = document.body.style.overflow;
+    const originalPaddingRight = document.body.style.paddingRight;
+
+    document.body.style.overflow = "hidden";
+
+    if (scrollbarWidth > 0) {
+      document.body.style.paddingRight = `${scrollbarWidth}px`;
     }
 
     return () => {
-      document.body.style.overflow = "";
+      document.body.style.overflow = originalOverflow;
+      document.body.style.paddingRight = originalPaddingRight;
     };
   }, [selectedProject]);
 
-  /* =======================================================
-     CLOSE GALLERY
-  ======================================================= */
+  /* =========================================================
+     KEYBOARD CONTROLS
+  ========================================================= */
 
-  const closeGallery = () => {
-    setSelectedProject(null);
-    setSelectedImage(null);
-  };
+  useEffect(() => {
+    if (!selectedProject) return;
 
-  /* =======================================================
-     NEXT IMAGE
-  ======================================================= */
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        closeGallery();
+      }
 
-  const nextImage = () => {
-    if (!selectedProject || selectedImage === null) return;
+      if (event.key === "ArrowRight") {
+        nextImage();
+      }
 
-    setSelectedImage(
-      selectedImage === selectedProject.gallery.length - 1
-        ? 0
-        : selectedImage + 1,
-    );
-  };
+      if (event.key === "ArrowLeft") {
+        previousImage();
+      }
+    };
 
-  /* =======================================================
-     PREVIOUS IMAGE
-  ======================================================= */
+    window.addEventListener("keydown", handleKeyDown);
 
-  const previousImage = () => {
-    if (!selectedProject || selectedImage === null) return;
-
-    setSelectedImage(
-      selectedImage === 0
-        ? selectedProject.gallery.length - 1
-        : selectedImage - 1,
-    );
-  };
+    return () => {
+      window.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [selectedProject, closeGallery, nextImage, previousImage]);
 
   return (
     <>
@@ -222,26 +250,34 @@ export default function Projects() {
 
       <section
         id="projects"
-        className="relative overflow-hidden py-24 md:py-32"
+        className="
+          relative
+          isolate
+          overflow-hidden
+          py-24
+          md:py-32
+        "
         style={{
           backgroundColor: CREAM,
           color: BLACK,
         }}
       >
-        {/* Background glow */}
+        {/* ===================================================
+            BACKGROUND GLOW
+        =================================================== */}
 
-        <div className="absolute inset-0 pointer-events-none overflow-hidden">
+        <div className="absolute inset-0 pointer-events-none -z-10 overflow-hidden">
           <div
             className="
-      absolute
-      -top-40
-      -right-40
-      w-[500px]
-      h-[500px]
-      rounded-full
-      blur-[120px]
-      opacity-[0.05]
-    "
+              absolute
+              -top-40
+              -right-40
+              w-[500px]
+              h-[500px]
+              rounded-full
+              blur-[120px]
+              opacity-[0.05]
+            "
             style={{
               backgroundColor: ORANGE,
             }}
@@ -249,44 +285,50 @@ export default function Projects() {
 
           <div
             className="
-      absolute
-      -bottom-60
-      -left-60
-      w-[500px]
-      h-[500px]
-      rounded-full
-      blur-[120px]
-      opacity-[0.04]
-    "
+              absolute
+              -bottom-60
+              -left-60
+              w-[500px]
+              h-[500px]
+              rounded-full
+              blur-[120px]
+              opacity-[0.04]
+            "
             style={{
               backgroundColor: ORANGE,
             }}
           />
         </div>
+
         {/* ===================================================
             CONTENT
         =================================================== */}
 
-        <div className="relative z-10 max-w-7xl mx-auto px-5 md:px-10">
+        <div
+          className="
+            relative
+            z-10
+            max-w-7xl
+            mx-auto
+            px-5
+            md:px-10
+          "
+        >
           {/* =================================================
               HEADER
           ================================================= */}
 
           <motion.div
-            initial={{
-              opacity: 0,
-              y: 40,
-            }}
-            whileInView={{
-              opacity: 1,
-              y: 0,
-            }}
+            initial={{ opacity: 0, y: 25 }}
+            whileInView={{ opacity: 1, y: 0 }}
             viewport={{
               once: true,
-              amount: 0.2,
+              amount: 0.1,
+              margin: "0px 0px -10% 0px",
             }}
             transition={{
-              duration: 0.8,
+              duration: 0.7,
+              ease: "easeOut",
             }}
             className="
               grid
@@ -294,6 +336,7 @@ export default function Projects() {
               gap-10
               items-end
               mb-20
+              transform-gpu
             "
           >
             {/* Heading */}
@@ -347,22 +390,21 @@ export default function Projects() {
             {/* Intro */}
 
             <motion.div
-              initial={{
-                opacity: 0,
-                x: 40,
-              }}
-              whileInView={{
-                opacity: 1,
-                x: 0,
-              }}
+              initial={{ opacity: 0, x: 20 }}
+              whileInView={{ opacity: 1, x: 0 }}
               viewport={{
                 once: true,
+                amount: 0.1,
               }}
               transition={{
-                duration: 0.8,
-                delay: 0.15,
+                duration: 0.7,
+                delay: 0.1,
+                ease: "easeOut",
               }}
-              className="lg:pb-2"
+              className="
+                lg:pb-2
+                transform-gpu
+              "
             >
               <p
                 className="text-base md:text-lg leading-relaxed"
@@ -383,6 +425,7 @@ export default function Projects() {
                     flex
                     items-center
                     justify-center
+                    shrink-0
                   "
                   style={{
                     backgroundColor: BLACK,
@@ -419,7 +462,7 @@ export default function Projects() {
                 key={project.id}
                 initial={{
                   opacity: 0,
-                  y: 70,
+                  y: 35,
                 }}
                 whileInView={{
                   opacity: 1,
@@ -427,15 +470,23 @@ export default function Projects() {
                 }}
                 viewport={{
                   once: true,
-                  amount: 0.12,
+                  amount: 0.08,
+                  margin: "0px 0px -10% 0px",
                 }}
                 transition={{
-                  duration: 0.8,
-                  delay: projectIndex * 0.08,
+                  duration: 0.7,
+                  delay: Math.min(projectIndex * 0.05, 0.15),
+                  ease: "easeOut",
                 }}
-                className="group"
+                className="
+                  group
+                  transform-gpu
+                  [backface-visibility:hidden]
+                "
               >
-                {/* Project heading */}
+                {/* =================================================
+                    PROJECT HEADING
+                ================================================= */}
 
                 <div
                   className="
@@ -520,7 +571,9 @@ export default function Projects() {
                   )}
                 </div>
 
-                {/* Description */}
+                {/* =================================================
+                    DESCRIPTION
+                ================================================= */}
 
                 <div
                   className="
@@ -573,11 +626,11 @@ export default function Projects() {
                 >
                   {project.gallery.map((image, imageIndex) => (
                     <motion.button
-                      key={image.path}
+                      key={`${project.id}-${imageIndex}`}
                       type="button"
                       onClick={() => openGallery(project, imageIndex)}
                       whileHover={{
-                        y: -8,
+                        y: -6,
                       }}
                       whileTap={{
                         scale: 0.98,
@@ -589,17 +642,32 @@ export default function Projects() {
                         bg-[#E9E6DF]
                         text-left
                         cursor-pointer
+                        transform-gpu
+                        [backface-visibility:hidden]
                         ${imageIndex === 0 ? "col-span-2 lg:col-span-1" : ""}
                       `}
                     >
-                      <div className="relative aspect-[4/3] overflow-hidden">
+                      <div
+                        className="
+                          relative
+                          aspect-[4/3]
+                          overflow-hidden
+                          transform-gpu
+                        "
+                      >
                         <Image
                           src={image.path}
                           alt={`${project.title} — ${image.title}`}
                           fill
-                          sizes="(max-width: 768px) 50vw, 33vw"
+                          sizes="
+                            (max-width: 768px) 50vw,
+                            (max-width: 1200px) 33vw,
+                            400px
+                          "
                           className="
                             object-cover
+                            select-none
+                            transform-gpu
                             transition-transform
                             duration-700
                             ease-out
@@ -617,6 +685,7 @@ export default function Projects() {
                             group-hover/image:bg-black/20
                             transition-colors
                             duration-500
+                            pointer-events-none
                           "
                         />
 
@@ -640,6 +709,7 @@ export default function Projects() {
                             group-hover/image:translate-y-0
                             transition-all
                             duration-300
+                            pointer-events-none
                           "
                         >
                           <FiArrowUpRight
@@ -666,6 +736,7 @@ export default function Projects() {
                             group-hover/image:translate-y-0
                             transition-all
                             duration-300
+                            pointer-events-none
                           "
                         >
                           <span
@@ -689,7 +760,9 @@ export default function Projects() {
                   ))}
                 </div>
 
-                {/* Project footer */}
+                {/* =================================================
+                    PROJECT FOOTER
+                ================================================= */}
 
                 <div className="mt-6 flex items-center justify-between">
                   <span
@@ -729,7 +802,7 @@ export default function Projects() {
                         flex
                         items-center
                         justify-center
-                        transition-all
+                        transition-transform
                         hover:translate-x-1
                       "
                       style={{
@@ -752,7 +825,7 @@ export default function Projects() {
           <motion.div
             initial={{
               opacity: 0,
-              y: 30,
+              y: 25,
             }}
             whileInView={{
               opacity: 1,
@@ -760,16 +833,33 @@ export default function Projects() {
             }}
             viewport={{
               once: true,
+              amount: 0.1,
             }}
             transition={{
-              duration: 0.8,
+              duration: 0.7,
+              ease: "easeOut",
             }}
-            className="mt-32 md:mt-44 pt-10 border-t"
+            className="
+              mt-32
+              md:mt-44
+              pt-10
+              border-t
+              transform-gpu
+            "
             style={{
               borderColor: BORDER,
             }}
           >
-            <div className="flex flex-col md:flex-row gap-8 justify-between items-start">
+            <div
+              className="
+                flex
+                flex-col
+                md:flex-row
+                gap-8
+                justify-between
+                items-start
+              "
+            >
               <p
                 className="
                   text-xs
@@ -802,13 +892,14 @@ export default function Projects() {
         </div>
       </section>
 
-      {/* =====================================================
+      {/* =========================================================
           FULLSCREEN GALLERY
-      ===================================================== */}
+      ========================================================= */}
 
-      <AnimatePresence>
+      <AnimatePresence mode="wait">
         {selectedProject && selectedImage !== null && (
           <motion.div
+            key="gallery-modal"
             initial={{
               opacity: 0,
             }}
@@ -817,6 +908,9 @@ export default function Projects() {
             }}
             exit={{
               opacity: 0,
+            }}
+            transition={{
+              duration: 0.2,
             }}
             className="
               fixed
@@ -828,10 +922,13 @@ export default function Projects() {
               justify-center
               p-4
               md:p-10
+              transform-gpu
             "
             onClick={closeGallery}
           >
-            {/* Close */}
+            {/* =================================================
+                CLOSE
+            ================================================= */}
 
             <button
               type="button"
@@ -861,7 +958,9 @@ export default function Projects() {
               <FiX className="text-xl" />
             </button>
 
-            {/* Previous */}
+            {/* =================================================
+                PREVIOUS
+            ================================================= */}
 
             {selectedProject.gallery.length > 1 && (
               <button
@@ -896,25 +995,11 @@ export default function Projects() {
               </button>
             )}
 
-            {/* Main image */}
+            {/* =================================================
+                MAIN IMAGE
+            ================================================= */}
 
-            <motion.div
-              key={selectedProject.gallery[selectedImage].path}
-              initial={{
-                opacity: 0,
-                scale: 0.94,
-              }}
-              animate={{
-                opacity: 1,
-                scale: 1,
-              }}
-              exit={{
-                opacity: 0,
-                scale: 0.94,
-              }}
-              transition={{
-                duration: 0.3,
-              }}
+            <div
               className="
                 relative
                 max-w-6xl
@@ -922,19 +1007,50 @@ export default function Projects() {
                 flex
                 flex-col
                 items-center
+                transform-gpu
               "
               onClick={(event) => event.stopPropagation()}
             >
-              <div className="relative w-[90vw] max-w-6xl h-[70vh]">
-                <Image
-                  src={selectedProject.gallery[selectedImage].path}
-                  alt={selectedProject.gallery[selectedImage].title}
-                  fill
-                  priority
-                  sizes="90vw"
-                  className="object-contain select-none"
-                />
-              </div>
+              <AnimatePresence mode="wait">
+                <motion.div
+                  key={`${selectedProject.id}-${selectedImage}`}
+                  initial={{
+                    opacity: 0,
+                    scale: 0.97,
+                  }}
+                  animate={{
+                    opacity: 1,
+                    scale: 1,
+                  }}
+                  exit={{
+                    opacity: 0,
+                    scale: 0.97,
+                  }}
+                  transition={{
+                    duration: 0.2,
+                    ease: "easeOut",
+                  }}
+                  className="
+                    relative
+                    w-[90vw]
+                    max-w-6xl
+                    h-[70vh]
+                    transform-gpu
+                  "
+                >
+                  <Image
+                    src={selectedProject.gallery[selectedImage].path}
+                    alt={selectedProject.gallery[selectedImage].title}
+                    fill
+                    priority
+                    sizes="90vw"
+                    className="
+                      object-contain
+                      select-none
+                    "
+                  />
+                </motion.div>
+              </AnimatePresence>
 
               <div className="mt-5 text-center">
                 <p className="text-white text-sm font-bold">
@@ -945,9 +1061,11 @@ export default function Projects() {
                   {selectedImage + 1} / {selectedProject.gallery.length}
                 </p>
               </div>
-            </motion.div>
+            </div>
 
-            {/* Next */}
+            {/* =================================================
+                NEXT
+            ================================================= */}
 
             {selectedProject.gallery.length > 1 && (
               <button
@@ -982,10 +1100,20 @@ export default function Projects() {
               </button>
             )}
 
-            {/* Project label */}
+            {/* =================================================
+                PROJECT LABEL
+            ================================================= */}
 
             <div className="absolute left-5 bottom-5 md:left-8 md:bottom-8">
-              <p className="text-[#FF4D00] text-xs uppercase tracking-[0.25em] font-bold">
+              <p
+                className="
+                  text-[#FF4D00]
+                  text-xs
+                  uppercase
+                  tracking-[0.25em]
+                  font-bold
+                "
+              >
                 {selectedProject.id} / {selectedProject.category}
               </p>
 

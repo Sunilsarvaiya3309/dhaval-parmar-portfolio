@@ -160,21 +160,22 @@ function AnimatedTitle({
         tracking-tight
         leading-[1.15]
         mb-8
-        overflow-visible
-        flex flex-wrap
+        relative
+        w-full
+        max-w-full
       "
     >
       {words.map((word, wordIndex) => (
         <span
           key={`${word}-${wordIndex}`}
-          className="inline-flex whitespace-nowrap"
+          className="inline-block whitespace-nowrap"
         >
           {word.split("").map((char, charIndex) => (
             <motion.span
               key={`${wordIndex}-${charIndex}`}
               initial={{
                 opacity: 0,
-                y: 25,
+                y: 20,
               }}
               whileInView={{
                 opacity: 1,
@@ -182,11 +183,12 @@ function AnimatedTitle({
               }}
               viewport={{
                 once: true,
-                margin: "-80px",
+                amount: 0.8,
               }}
               transition={{
                 delay: (wordIndex * 10 + charIndex) * 0.035,
                 duration: 0.4,
+                ease: "easeOut",
               }}
               whileHover={{
                 y: -6,
@@ -200,15 +202,14 @@ function AnimatedTitle({
             </motion.span>
           ))}
 
-          {/* Real space between words */}
-          {wordIndex < words.length - 1 && (
-            <span className="inline-block w-[0.3em]" />
-          )}
+          {/* Space between words */}
+          {wordIndex < words.length - 1 && "\u00A0"}
         </span>
       ))}
     </h2>
   );
 }
+
 // ==========================================
 // MAIN COMPONENT
 // ==========================================
@@ -261,7 +262,7 @@ export default function About() {
   return (
     <section
       id="about"
-      className="relative bg-[#f2f0ea] text-black py-24 sm:py-32 px-5 sm:px-8 overflow-hidden"
+      className="relative bg-[#f2f0ea] text-black py-24 sm:py-32 px-5 sm:px-8 overflow-x-hidden"
     >
       {/* =====================================
           DECORATIVE BACKGROUND
