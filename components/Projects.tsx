@@ -2,7 +2,7 @@
 
 import { useEffect, useState, useCallback } from "react";
 import Image from "next/image";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 import {
   FiArrowUpRight,
   FiX,
@@ -152,18 +152,25 @@ const projects: Project[] = [
 // ============================================================
 
 export default function Projects() {
-  const [selectedProject, setSelectedProject] = useState<Project | null>(null);
+  const [selectedProject, setSelectedProject] = useState<Project | null>(
+    null
+  );
 
   const [selectedImage, setSelectedImage] = useState<number | null>(null);
+
+  const shouldReduceMotion = useReducedMotion();
 
   // ==========================================================
   // OPEN GALLERY
   // ==========================================================
 
-  const openGallery = useCallback((project: Project, index: number = 0) => {
-    setSelectedProject(project);
-    setSelectedImage(index);
-  }, []);
+  const openGallery = useCallback(
+    (project: Project, index: number = 0) => {
+      setSelectedProject(project);
+      setSelectedImage(index);
+    },
+    []
+  );
 
   // ==========================================================
   // CLOSE GALLERY
@@ -184,7 +191,9 @@ export default function Projects() {
         return current;
       }
 
-      return current === selectedProject.gallery.length - 1 ? 0 : current + 1;
+      return current === selectedProject.gallery.length - 1
+        ? 0
+        : current + 1;
     });
   }, [selectedProject]);
 
@@ -198,12 +207,14 @@ export default function Projects() {
         return current;
       }
 
-      return current === 0 ? selectedProject.gallery.length - 1 : current - 1;
+      return current === 0
+        ? selectedProject.gallery.length - 1
+        : current - 1;
     });
   }, [selectedProject]);
 
   // ==========================================================
-  // LOCK BODY SCROLL WHEN GALLERY IS OPEN
+  // LOCK BODY SCROLL
   // ==========================================================
 
   useEffect(() => {
@@ -258,7 +269,32 @@ export default function Projects() {
     return () => {
       window.removeEventListener("keydown", handleKeyDown);
     };
-  }, [selectedProject, closeGallery, nextImage, previousImage]);
+  }, [
+    selectedProject,
+    closeGallery,
+    nextImage,
+    previousImage,
+  ]);
+
+  // ==========================================================
+  // SIMPLE ANIMATION SETTINGS
+  // ==========================================================
+
+  const simpleReveal = shouldReduceMotion
+    ? {
+        initial: { opacity: 1 },
+        whileInView: { opacity: 1 },
+      }
+    : {
+        initial: {
+          opacity: 0,
+          y: 8,
+        },
+        whileInView: {
+          opacity: 1,
+          y: 0,
+        },
+      };
 
   // ==========================================================
   // RENDER
@@ -281,12 +317,6 @@ export default function Projects() {
         style={{
           backgroundColor: CREAM,
           color: BLACK,
-
-          // Helps browser skip rendering far-away content.
-          contentVisibility: "auto",
-
-          // Prevents layout jumping with content-visibility.
-          containIntrinsicSize: "3000px",
         }}
       >
         {/* ====================================================
@@ -308,21 +338,13 @@ export default function Projects() {
           ================================================== */}
 
           <motion.div
-            initial={{
-              opacity: 0,
-              y: 25,
-            }}
-            whileInView={{
-              opacity: 1,
-              y: 0,
-            }}
+            {...simpleReveal}
             viewport={{
               once: true,
-              amount: 0.1,
-              margin: "0px 0px -10% 0px",
+              amount: 0.05,
             }}
             transition={{
-              duration: 0.6,
+              duration: shouldReduceMotion ? 0 : 0.3,
               ease: "easeOut",
             }}
             className="
@@ -373,6 +395,7 @@ export default function Projects() {
               >
                 MY
                 <br />
+
                 <span
                   style={{
                     color: ORANGE,
@@ -387,26 +410,7 @@ export default function Projects() {
                 INTRO
             ================================================= */}
 
-            <motion.div
-              initial={{
-                opacity: 0,
-                x: 20,
-              }}
-              whileInView={{
-                opacity: 1,
-                x: 0,
-              }}
-              viewport={{
-                once: true,
-                amount: 0.1,
-              }}
-              transition={{
-                duration: 0.6,
-                delay: 0.1,
-                ease: "easeOut",
-              }}
-              className="lg:pb-2"
-            >
+            <div className="lg:pb-2">
               <p
                 className="
                   text-base
@@ -417,8 +421,8 @@ export default function Projects() {
                   color: GRAY,
                 }}
               >
-                A selection of visual work covering logo design, brand identity,
-                social media and creative direction.
+                A selection of visual work covering logo design,
+                brand identity, social media and creative direction.
               </p>
 
               <div className="flex items-center gap-3 mt-7">
@@ -454,7 +458,7 @@ export default function Projects() {
                   Visual design portfolio
                 </span>
               </div>
-            </motion.div>
+            </div>
           </motion.div>
 
           {/* ==================================================
@@ -462,25 +466,16 @@ export default function Projects() {
           ================================================== */}
 
           <div className="space-y-28 md:space-y-40">
-            {projects.map((project, projectIndex) => (
+            {projects.map((project) => (
               <motion.article
                 key={project.id}
-                initial={{
-                  opacity: 0,
-                  y: 25,
-                }}
-                whileInView={{
-                  opacity: 1,
-                  y: 0,
-                }}
+                {...simpleReveal}
                 viewport={{
                   once: true,
-                  amount: 0.05,
-                  margin: "0px 0px -10% 0px",
+                  amount: 0.02,
                 }}
                 transition={{
-                  duration: 0.6,
-                  delay: Math.min(projectIndex * 0.05, 0.1),
+                  duration: shouldReduceMotion ? 0 : 0.3,
                   ease: "easeOut",
                 }}
                 className="group"
@@ -560,6 +555,7 @@ export default function Projects() {
                       "
                     >
                       View Project
+
                       <FiArrowUpRight
                         style={{
                           color: ORANGE,
@@ -638,7 +634,9 @@ export default function Projects() {
                     <button
                       key={`${project.id}-${imageIndex}`}
                       type="button"
-                      onClick={() => openGallery(project, imageIndex)}
+                      onClick={() =>
+                        openGallery(project, imageIndex)
+                      }
                       className={`
                         group/image
                         relative
@@ -647,12 +645,14 @@ export default function Projects() {
                         text-left
                         cursor-pointer
                         touch-manipulation
-                        ${imageIndex === 0 ? "col-span-2 lg:col-span-1" : ""}
+                        ${
+                          imageIndex === 0
+                            ? "col-span-2 lg:col-span-1"
+                            : ""
+                        }
                       `}
                     >
-                      {/* =================================================
-                          IMAGE CONTAINER
-                      ================================================= */}
+                      {/* IMAGE CONTAINER */}
 
                       <div
                         className="
@@ -677,31 +677,27 @@ export default function Projects() {
                             object-cover
                             select-none
                             transition-transform
-                            duration-700
+                            duration-300
                             ease-out
-                            group-hover/image:scale-105
+                            md:group-hover/image:scale-105
                           "
                         />
 
-                        {/* =================================================
-                            OVERLAY
-                        ================================================= */}
+                        {/* OVERLAY */}
 
                         <div
                           className="
                             absolute
                             inset-0
                             bg-black/0
-                            group-hover/image:bg-black/20
+                            md:group-hover/image:bg-black/20
                             transition-colors
-                            duration-500
+                            duration-200
                             pointer-events-none
                           "
                         />
 
-                        {/* =================================================
-                            OPEN ICON
-                        ================================================= */}
+                        {/* OPEN ICON */}
 
                         <div
                           className="
@@ -717,10 +713,10 @@ export default function Projects() {
                             justify-center
                             opacity-0
                             translate-y-2
-                            group-hover/image:opacity-100
-                            group-hover/image:translate-y-0
+                            md:group-hover/image:opacity-100
+                            md:group-hover/image:translate-y-0
                             transition-all
-                            duration-300
+                            duration-200
                             pointer-events-none
                           "
                         >
@@ -731,9 +727,7 @@ export default function Projects() {
                           />
                         </div>
 
-                        {/* =================================================
-                            IMAGE INFO
-                        ================================================= */}
+                        {/* IMAGE INFO */}
 
                         <div
                           className="
@@ -745,11 +739,11 @@ export default function Projects() {
                             items-end
                             justify-between
                             opacity-0
-                            translate-y-3
-                            group-hover/image:opacity-100
-                            group-hover/image:translate-y-0
+                            translate-y-2
+                            md:group-hover/image:opacity-100
+                            md:group-hover/image:translate-y-0
                             transition-all
-                            duration-300
+                            duration-200
                             pointer-events-none
                           "
                         >
@@ -766,7 +760,10 @@ export default function Projects() {
                           </span>
 
                           <span className="text-white text-xs">
-                            {String(imageIndex + 1).padStart(2, "0")}
+                            {String(imageIndex + 1).padStart(
+                              2,
+                              "0"
+                            )}
                           </span>
                         </div>
                       </div>
@@ -815,6 +812,7 @@ export default function Projects() {
                     "
                   >
                     Explore Gallery
+
                     <span
                       className="
                         w-7
@@ -824,6 +822,7 @@ export default function Projects() {
                         items-center
                         justify-center
                         transition-transform
+                        duration-200
                         hover:translate-x-1
                       "
                       style={{
@@ -844,20 +843,13 @@ export default function Projects() {
           ================================================== */}
 
           <motion.div
-            initial={{
-              opacity: 0,
-              y: 20,
-            }}
-            whileInView={{
-              opacity: 1,
-              y: 0,
-            }}
+            {...simpleReveal}
             viewport={{
               once: true,
-              amount: 0.05,
+              amount: 0.02,
             }}
             transition={{
-              duration: 0.6,
+              duration: shouldReduceMotion ? 0 : 0.3,
               ease: "easeOut",
             }}
             className="
@@ -904,8 +896,8 @@ export default function Projects() {
                   tracking-tight
                 "
               >
-                I create visual identities that help brands look distinctive,
-                communicate clearly and stay memorable.
+                I create visual identities that help brands look
+                distinctive, communicate clearly and stay memorable.
               </p>
             </div>
           </motion.div>
@@ -916,7 +908,7 @@ export default function Projects() {
           FULLSCREEN GALLERY
       ========================================================= */}
 
-      <AnimatePresence mode="wait">
+      <AnimatePresence>
         {selectedProject && selectedImage !== null && (
           <motion.div
             key="gallery-modal"
@@ -930,7 +922,7 @@ export default function Projects() {
               opacity: 0,
             }}
             transition={{
-              duration: 0.2,
+              duration: shouldReduceMotion ? 0 : 0.12,
             }}
             className="
               fixed
@@ -971,6 +963,7 @@ export default function Projects() {
                 hover:bg-[#FF4D00]
                 hover:text-white
                 transition-colors
+                duration-150
               "
               aria-label="Close gallery"
             >
@@ -1007,6 +1000,7 @@ export default function Projects() {
                   hover:bg-[#FF4D00]
                   hover:text-white
                   transition-colors
+                  duration-150
                 "
                 aria-label="Previous image"
               >
@@ -1042,7 +1036,7 @@ export default function Projects() {
                     opacity: 0,
                   }}
                   transition={{
-                    duration: 0.15,
+                    duration: shouldReduceMotion ? 0 : 0.08,
                   }}
                   className="
                     relative
@@ -1052,12 +1046,15 @@ export default function Projects() {
                   "
                 >
                   <Image
-                    src={selectedProject.gallery[selectedImage].path}
-                    alt={selectedProject.gallery[selectedImage].title}
+                    src={
+                      selectedProject.gallery[selectedImage].path
+                    }
+                    alt={
+                      selectedProject.gallery[selectedImage].title
+                    }
                     fill
-                    priority
                     sizes="90vw"
-                    quality={80}
+                    quality={70}
                     className="
                       object-contain
                       select-none
@@ -1072,11 +1069,15 @@ export default function Projects() {
 
               <div className="mt-5 text-center">
                 <p className="text-white text-sm font-bold">
-                  {selectedProject.gallery[selectedImage].title}
+                  {
+                    selectedProject.gallery[selectedImage]
+                      .title
+                  }
                 </p>
 
                 <p className="text-white/50 text-xs mt-1">
-                  {selectedImage + 1} / {selectedProject.gallery.length}
+                  {selectedImage + 1} /{" "}
+                  {selectedProject.gallery.length}
                 </p>
               </div>
             </div>
@@ -1111,6 +1112,7 @@ export default function Projects() {
                   hover:bg-[#FF4D00]
                   hover:text-white
                   transition-colors
+                  duration-150
                 "
                 aria-label="Next image"
               >
@@ -1140,7 +1142,8 @@ export default function Projects() {
                   font-bold
                 "
               >
-                {selectedProject.id} / {selectedProject.category}
+                {selectedProject.id} /{" "}
+                {selectedProject.category}
               </p>
 
               <p

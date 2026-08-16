@@ -1,14 +1,13 @@
 "use client";
 
-import { useState } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import { useEffect, useRef, useState } from "react";
+import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 import {
   FiMail,
   FiPhone,
   FiSend,
   FiMapPin,
   FiLinkedin,
-  FiInstagram,
   FiArrowUpRight,
   FiCheck,
   FiX,
@@ -31,23 +30,47 @@ export default function Contact() {
     message: "",
   });
 
+  const toastTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const shouldReduceMotion = useReducedMotion();
+
+  // ==========================================================
+  // TOAST
+  // ==========================================================
+
   const showToast = (
     message: string,
-    type: "success" | "error" = "success",
+    type: "success" | "error" = "success"
   ) => {
+    if (toastTimerRef.current) {
+      clearTimeout(toastTimerRef.current);
+    }
+
     setToast({
       show: true,
       type,
       message,
     });
 
-    setTimeout(() => {
+    toastTimerRef.current = setTimeout(() => {
       setToast((prev) => ({
         ...prev,
         show: false,
       }));
-    }, 3500);
+    }, 2800);
   };
+
+  useEffect(() => {
+    return () => {
+      if (toastTimerRef.current) {
+        clearTimeout(toastTimerRef.current);
+      }
+    };
+  }, []);
+
+  // ==========================================================
+  // WHATSAPP
+  // ==========================================================
 
   const handleWhatsApp = () => {
     if (!name.trim() || !email.trim() || !message.trim()) {
@@ -72,14 +95,21 @@ I found your portfolio and would like to discuss a design project with you.`;
 
     const url = `https://wa.me/${phoneNumber}?text=${encodedText}`;
 
-    window.open(url, "_blank");
+    window.open(url, "_blank", "noopener,noreferrer");
 
-    showToast("Opening WhatsApp — let's create something great!", "success");
+    showToast(
+      "Opening WhatsApp — let's create something great!",
+      "success"
+    );
 
     setName("");
     setEmail("");
     setMessage("");
   };
+
+  // ==========================================================
+  // CONTACT ITEMS
+  // ==========================================================
 
   const contactItems = [
     {
@@ -102,91 +132,114 @@ I found your portfolio and would like to discuss a design project with you.`;
     },
   ];
 
+  // ==========================================================
+  // SIMPLE REVEAL
+  // ==========================================================
+
+  const revealAnimation = shouldReduceMotion
+    ? {
+        initial: {
+          opacity: 1,
+        },
+        whileInView: {
+          opacity: 1,
+        },
+      }
+    : {
+        initial: {
+          opacity: 0,
+          y: 8,
+        },
+        whileInView: {
+          opacity: 1,
+          y: 0,
+        },
+      };
+
+  const revealTransition = {
+    duration: shouldReduceMotion ? 0 : 0.3,
+    ease: "easeOut" as const,
+  };
+
   return (
     <section
       id="contact"
-      style={{ backgroundColor: CREAM }}
-      className="relative overflow-hidden text-[#050505] py-24 md:py-32"
+      style={{
+        backgroundColor: CREAM,
+      }}
+      className="
+        relative
+        overflow-hidden
+        text-[#050505]
+        py-24
+        md:py-32
+      "
     >
       {/* =====================================================
           BACKGROUND DECORATION
       ===================================================== */}
 
       <div className="absolute inset-0 pointer-events-none overflow-hidden">
-        {/* Very subtle grid */}
+        {/* Subtle grid */}
+
         <div
-          className="absolute inset-0 opacity-30"
+          className="
+            absolute
+            inset-0
+            opacity-20
+          "
           style={{
             backgroundImage: `
               linear-gradient(${LIGHT_GRAY} 1px, transparent 1px),
               linear-gradient(90deg, ${LIGHT_GRAY} 1px, transparent 1px)
             `,
-            backgroundSize: "100px 100px",
+            backgroundSize: "120px 120px",
           }}
         />
 
-        {/* Large orange glow */}
-        <motion.div
-          animate={{
-            scale: [1, 1.15, 1],
-            opacity: [0.06, 0.12, 0.06],
-          }}
-          transition={{
-            duration: 8,
-            repeat: Infinity,
-            ease: "easeInOut",
-          }}
+        {/* Static orange glow */}
+
+        <div
           className="
             absolute
-            w-[400px]
-            h-[400px]
-            md:w-[650px]
-            md:h-[650px]
+            w-[300px]
+            h-[300px]
+            md:w-[500px]
+            md:h-[500px]
             rounded-full
             blur-[120px]
-            -top-[300px]
-            -right-[200px]
+            -top-[220px]
+            -right-[180px]
+            opacity-[0.07]
           "
           style={{
             backgroundColor: ORANGE,
           }}
         />
 
-        {/* Bottom orange glow */}
-        <motion.div
-          animate={{
-            scale: [1, 1.2, 1],
-            opacity: [0.03, 0.08, 0.03],
-          }}
-          transition={{
-            duration: 10,
-            repeat: Infinity,
-            ease: "easeInOut",
-          }}
+        {/* Static bottom glow */}
+
+        <div
           className="
             absolute
-            w-[350px]
-            h-[350px]
+            w-[280px]
+            h-[280px]
+            md:w-[400px]
+            md:h-[400px]
             rounded-full
             blur-[120px]
-            -bottom-[200px]
-            -left-[150px]
+            -bottom-[180px]
+            -left-[140px]
+            opacity-[0.04]
           "
           style={{
             backgroundColor: ORANGE,
           }}
         />
 
-        {/* Decorative circle */}
-        <motion.div
-          animate={{
-            rotate: 360,
-          }}
-          transition={{
-            duration: 30,
-            repeat: Infinity,
-            ease: "linear",
-          }}
+        {/* Static decorative circle */}
+
+        <div
           className="
             absolute
             hidden
@@ -199,28 +252,37 @@ I found your portfolio and would like to discuss a design project with you.`;
             top-[120px]
           "
           style={{
-            borderColor: `${ORANGE}35`,
+            borderColor: `${ORANGE}20`,
           }}
         />
 
-        {/* Small dots */}
-        <motion.div
-          animate={{
-            scale: [1, 1.5, 1],
-            opacity: [0.4, 1, 0.4],
-          }}
-          transition={{
-            duration: 2,
-            repeat: Infinity,
-          }}
-          className="absolute w-3 h-3 rounded-full top-28 right-[22%]"
+        {/* Static dots */}
+
+        <div
+          className="
+            absolute
+            w-3
+            h-3
+            rounded-full
+            top-28
+            right-[22%]
+            opacity-70
+          "
           style={{
             backgroundColor: ORANGE,
           }}
         />
 
         <div
-          className="absolute w-2 h-2 rounded-full bottom-32 left-[8%]"
+          className="
+            absolute
+            w-2
+            h-2
+            rounded-full
+            bottom-32
+            left-[8%]
+            opacity-50
+          "
           style={{
             backgroundColor: BLACK,
           }}
@@ -236,27 +298,23 @@ I found your portfolio and would like to discuss a design project with you.`;
           <motion.div
             initial={{
               opacity: 0,
-              y: -30,
-              scale: 0.9,
+              y: -10,
             }}
             animate={{
               opacity: 1,
               y: 0,
-              scale: 1,
             }}
             exit={{
               opacity: 0,
-              y: -20,
-              scale: 0.95,
+              y: -8,
             }}
             transition={{
-              type: "spring",
-              stiffness: 300,
-              damping: 22,
+              duration: shouldReduceMotion ? 0 : 0.18,
+              ease: "easeOut",
             }}
             className="
               fixed
-              top-6
+              top-5
               left-1/2
               -translate-x-1/2
               z-[9999]
@@ -275,7 +333,8 @@ I found your portfolio and would like to discuss a design project with you.`;
                 shadow-2xl
               "
               style={{
-                backgroundColor: toast.type === "success" ? BLACK : "#B42318",
+                backgroundColor:
+                  toast.type === "success" ? BLACK : "#B42318",
                 color: "white",
               }}
             >
@@ -291,23 +350,41 @@ I found your portfolio and would like to discuss a design project with you.`;
                 "
                 style={{
                   backgroundColor:
-                    toast.type === "success" ? ORANGE : "#FFDDD8",
-                  color: toast.type === "success" ? "white" : "#B42318",
+                    toast.type === "success"
+                      ? ORANGE
+                      : "#FFDDD8",
+                  color:
+                    toast.type === "success"
+                      ? "white"
+                      : "#B42318",
                 }}
               >
-                {toast.type === "success" ? <FiCheck /> : <FiX />}
+                {toast.type === "success" ? (
+                  <FiCheck />
+                ) : (
+                  <FiX />
+                )}
               </div>
 
-              <p className="text-sm font-medium flex-1">{toast.message}</p>
+              <p className="text-sm font-medium flex-1">
+                {toast.message}
+              </p>
 
               <button
+                type="button"
                 onClick={() =>
                   setToast((prev) => ({
                     ...prev,
                     show: false,
                   }))
                 }
-                className="opacity-60 hover:opacity-100 transition"
+                className="
+                  opacity-60
+                  hover:opacity-100
+                  transition-opacity
+                  duration-150
+                "
+                aria-label="Close notification"
               >
                 <FiX />
               </button>
@@ -320,45 +397,38 @@ I found your portfolio and would like to discuss a design project with you.`;
           CONTENT
       ===================================================== */}
 
-      <div className="relative z-10 max-w-7xl mx-auto px-5 md:px-10">
+      <div
+        className="
+          relative
+          z-10
+          max-w-7xl
+          mx-auto
+          px-5
+          md:px-10
+        "
+      >
         {/* =====================================================
             HEADER
         ===================================================== */}
 
         <motion.div
-          initial={{
-            opacity: 0,
-            y: 50,
-          }}
-          whileInView={{
-            opacity: 1,
-            y: 0,
-          }}
+          {...revealAnimation}
           viewport={{
             once: true,
+            amount: 0.05,
           }}
-          transition={{
-            duration: 0.8,
-          }}
+          transition={revealTransition}
           className="mb-16 md:mb-24"
         >
-          {/* Small label */}
+          {/* SMALL LABEL */}
 
           <div className="flex items-center gap-4 mb-7">
-            <motion.span
-              initial={{
-                width: 0,
-              }}
-              whileInView={{
-                width: 55,
-              }}
-              viewport={{
-                once: true,
-              }}
-              transition={{
-                duration: 0.7,
-              }}
-              className="h-[2px]"
+            <span
+              className="
+                w-12
+                md:w-14
+                h-[2px]
+              "
               style={{
                 backgroundColor: BLACK,
               }}
@@ -380,24 +450,9 @@ I found your portfolio and would like to discuss a design project with you.`;
             </span>
           </div>
 
-          {/* Main heading */}
+          {/* MAIN HEADING */}
 
-          <motion.h2
-            initial={{
-              opacity: 0,
-              y: 40,
-            }}
-            whileInView={{
-              opacity: 1,
-              y: 0,
-            }}
-            viewport={{
-              once: true,
-            }}
-            transition={{
-              delay: 0.15,
-              duration: 0.8,
-            }}
+          <h2
             className="
               text-[clamp(3.5rem,10vw,9rem)]
               leading-[0.8]
@@ -408,6 +463,7 @@ I found your portfolio and would like to discuss a design project with you.`;
           >
             LET'S
             <br />
+
             <span
               style={{
                 color: ORANGE,
@@ -415,24 +471,11 @@ I found your portfolio and would like to discuss a design project with you.`;
             >
               CONNECT.
             </span>
-          </motion.h2>
+          </h2>
 
-          <motion.p
-            initial={{
-              opacity: 0,
-              y: 20,
-            }}
-            whileInView={{
-              opacity: 1,
-              y: 0,
-            }}
-            viewport={{
-              once: true,
-            }}
-            transition={{
-              delay: 0.35,
-              duration: 0.6,
-            }}
+          {/* DESCRIPTION */}
+
+          <p
             className="
               mt-8
               max-w-2xl
@@ -444,57 +487,46 @@ I found your portfolio and would like to discuss a design project with you.`;
               color: GRAY,
             }}
           >
-            Have a logo idea, branding project, social media campaign, or
-            creative concept? Let's transform your idea into something bold,
-            memorable and visually meaningful.
-          </motion.p>
+            Have a logo idea, branding project, social media
+            campaign, or creative concept? Let's transform your
+            idea into something bold, memorable and visually
+            meaningful.
+          </p>
         </motion.div>
 
         {/* =====================================================
             MAIN GRID
         ===================================================== */}
 
-        <div className="grid lg:grid-cols-[0.9fr_1.1fr] gap-14 lg:gap-24">
+        <div
+          className="
+            grid
+            lg:grid-cols-[0.9fr_1.1fr]
+            gap-14
+            lg:gap-24
+          "
+        >
           {/* =================================================
               LEFT SIDE
           ================================================= */}
 
           <motion.div
-            initial={{
-              opacity: 0,
-              x: -80,
-            }}
-            whileInView={{
-              opacity: 1,
-              x: 0,
-            }}
+            {...revealAnimation}
             viewport={{
               once: true,
+              amount: 0.03,
             }}
-            transition={{
-              duration: 0.9,
-            }}
+            transition={revealTransition}
             className="relative"
           >
             {/* Decorative vertical orange line */}
 
-            <motion.div
-              initial={{
-                height: 0,
-              }}
-              whileInView={{
-                height: "100%",
-              }}
-              viewport={{
-                once: true,
-              }}
-              transition={{
-                duration: 1.2,
-              }}
+            <div
               className="
                 absolute
                 left-0
                 top-0
+                bottom-0
                 w-[2px]
               "
               style={{
@@ -503,23 +535,9 @@ I found your portfolio and would like to discuss a design project with you.`;
             />
 
             <div className="pl-7 md:pl-10">
-              {/* Number */}
+              {/* NUMBER */}
 
-              <motion.p
-                initial={{
-                  opacity: 0,
-                  x: -20,
-                }}
-                whileInView={{
-                  opacity: 1,
-                  x: 0,
-                }}
-                viewport={{
-                  once: true,
-                }}
-                transition={{
-                  delay: 0.2,
-                }}
+              <p
                 className="
                   text-xs
                   tracking-[0.3em]
@@ -531,26 +549,11 @@ I found your portfolio and would like to discuss a design project with you.`;
                 }}
               >
                 01 / CONTACT
-              </motion.p>
+              </p>
 
-              {/* Heading */}
+              {/* HEADING */}
 
-              <motion.h3
-                initial={{
-                  opacity: 0,
-                  y: 30,
-                }}
-                whileInView={{
-                  opacity: 1,
-                  y: 0,
-                }}
-                viewport={{
-                  once: true,
-                }}
-                transition={{
-                  delay: 0.3,
-                  duration: 0.7,
-                }}
+              <h3
                 className="
                   text-3xl
                   md:text-5xl
@@ -564,6 +567,7 @@ I found your portfolio and would like to discuss a design project with you.`;
                 <br />
                 ABOUT YOUR
                 <br />
+
                 <span
                   style={{
                     color: ORANGE,
@@ -571,58 +575,43 @@ I found your portfolio and would like to discuss a design project with you.`;
                 >
                   NEXT IDEA.
                 </span>
-              </motion.h3>
+              </h3>
 
-              <motion.p
-                initial={{
-                  opacity: 0,
-                }}
-                whileInView={{
-                  opacity: 1,
-                }}
-                viewport={{
-                  once: true,
-                }}
-                transition={{
-                  delay: 0.5,
-                }}
-                className="max-w-md leading-relaxed mb-10"
+              <p
+                className="
+                  max-w-md
+                  leading-relaxed
+                  mb-10
+                "
                 style={{
                   color: GRAY,
                 }}
               >
-                Whether you need a powerful brand identity, scroll-stopping
-                social media graphics, or a completely new visual direction —
-                I'm ready to bring your ideas to life.
-              </motion.p>
+                Whether you need a powerful brand identity,
+                scroll-stopping social media graphics, or a
+                completely new visual direction — I'm ready to
+                bring your ideas to life.
+              </p>
 
               {/* =================================================
                   CONTACT ITEMS
               ================================================= */}
 
               <div>
-                {contactItems.map((item, index) => {
+                {contactItems.map((item) => {
                   const Icon = item.icon;
 
                   const content = (
                     <motion.div
-                      initial={{
-                        opacity: 0,
-                        x: -30,
-                      }}
-                      whileInView={{
-                        opacity: 1,
-                        x: 0,
-                      }}
-                      viewport={{
-                        once: true,
-                      }}
+                      whileHover={
+                        shouldReduceMotion
+                          ? undefined
+                          : {
+                              x: 5,
+                            }
+                      }
                       transition={{
-                        delay: 0.55 + index * 0.12,
-                        duration: 0.6,
-                      }}
-                      whileHover={{
-                        x: 10,
+                        duration: 0.15,
                       }}
                       className="
                         group
@@ -633,16 +622,18 @@ I found your portfolio and would like to discuss a design project with you.`;
                         relative
                       "
                     >
-                      {/* Icon */}
+                      {/* ICON */}
 
                       <motion.div
-                        whileHover={{
-                          scale: 1.12,
-                          rotate: 8,
-                        }}
+                        whileHover={
+                          shouldReduceMotion
+                            ? undefined
+                            : {
+                                scale: 1.05,
+                              }
+                        }
                         transition={{
-                          type: "spring",
-                          stiffness: 300,
+                          duration: 0.15,
                         }}
                         className="
                           w-12
@@ -661,7 +652,7 @@ I found your portfolio and would like to discuss a design project with you.`;
                         <Icon className="text-xl" />
                       </motion.div>
 
-                      {/* Text */}
+                      {/* TEXT */}
 
                       <div className="min-w-0">
                         <p
@@ -684,17 +675,19 @@ I found your portfolio and would like to discuss a design project with you.`;
                         </p>
                       </div>
 
-                      {/* Arrow */}
+                      {/* ARROW */}
 
                       {item.href && (
                         <FiArrowUpRight
                           className="
                             ml-auto
                             opacity-30
-                            group-hover:opacity-100
-                            group-hover:translate-x-1
-                            group-hover:-translate-y-1
+                            md:group-hover:opacity-100
+                            md:group-hover:translate-x-1
+                            md:group-hover:-translate-y-1
                             transition-all
+                            duration-150
+                            shrink-0
                           "
                           style={{
                             color: ORANGE,
@@ -705,11 +698,16 @@ I found your portfolio and would like to discuss a design project with you.`;
                   );
 
                   return item.href ? (
-                    <a key={item.label} href={item.href}>
+                    <a
+                      key={item.label}
+                      href={item.href}
+                    >
                       {content}
                     </a>
                   ) : (
-                    <div key={item.label}>{content}</div>
+                    <div key={item.label}>
+                      {content}
+                    </div>
                   );
                 })}
               </div>
@@ -718,22 +716,13 @@ I found your portfolio and would like to discuss a design project with you.`;
                   SOCIAL LINKS
               ================================================= */}
 
-              <motion.div
-                initial={{
-                  opacity: 0,
-                  y: 20,
-                }}
-                whileInView={{
-                  opacity: 1,
-                  y: 0,
-                }}
-                viewport={{
-                  once: true,
-                }}
-                transition={{
-                  delay: 1,
-                }}
-                className="flex items-center gap-4 mt-7"
+              <div
+                className="
+                  flex
+                  items-center
+                  gap-4
+                  mt-7
+                "
               >
                 <span
                   className="
@@ -752,10 +741,18 @@ I found your portfolio and would like to discuss a design project with you.`;
                 <motion.a
                   href="https://www.linkedin.com/in/dhaval-parmar-284900307?utm_source=share_via&utm_content=profile&utm_medium=member_ios"
                   target="_blank"
-                  whileHover={{
-                    scale: 1.12,
-                    backgroundColor: BLACK,
-                    color: "white",
+                  rel="noopener noreferrer"
+                  whileHover={
+                    shouldReduceMotion
+                      ? undefined
+                      : {
+                          scale: 1.05,
+                          backgroundColor: BLACK,
+                          color: "white",
+                        }
+                  }
+                  transition={{
+                    duration: 0.15,
                   }}
                   className="
                     w-11
@@ -766,6 +763,7 @@ I found your portfolio and would like to discuss a design project with you.`;
                     justify-center
                     border
                     transition-colors
+                    duration-150
                   "
                   style={{
                     borderColor: LIGHT_GRAY,
@@ -773,32 +771,7 @@ I found your portfolio and would like to discuss a design project with you.`;
                 >
                   <FiLinkedin />
                 </motion.a>
-
-                {/* <motion.a
-                  href="https://www.instagram.com/dhvl.6?igsh=czExMmUyODh1eGhn"
-                  target="_blank"
-                  whileHover={{
-                    scale: 1.12,
-                    backgroundColor: ORANGE,
-                    color: "white",
-                  }}
-                  className="
-                    w-11
-                    h-11
-                    rounded-full
-                    flex
-                    items-center
-                    justify-center
-                    border
-                    transition-colors
-                  "
-                  style={{
-                    borderColor: LIGHT_GRAY,
-                  }}
-                >
-                  <FiInstagram />
-                </motion.a> */}
-              </motion.div>
+              </div>
             </div>
           </motion.div>
 
@@ -807,41 +780,28 @@ I found your portfolio and would like to discuss a design project with you.`;
           ================================================= */}
 
           <motion.div
-            initial={{
-              opacity: 0,
-              x: 80,
-            }}
-            whileInView={{
-              opacity: 1,
-              x: 0,
-            }}
+            {...revealAnimation}
             viewport={{
               once: true,
+              amount: 0.03,
             }}
             transition={{
-              duration: 0.9,
+              duration: shouldReduceMotion ? 0 : 0.3,
+              ease: "easeOut",
             }}
             className="relative"
           >
             {/* Decorative orange circle */}
 
-            <motion.div
-              animate={{
-                rotate: [0, 90, 180, 270, 360],
-              }}
-              transition={{
-                duration: 18,
-                repeat: Infinity,
-                ease: "linear",
-              }}
+            <div
               className="
                 absolute
-                -top-10
-                -right-5
-                w-20
-                h-20
+                -top-8
+                -right-3
+                w-16
+                h-16
                 rounded-full
-                border-[8px]
+                border-[6px]
                 border-transparent
                 pointer-events-none
               "
@@ -850,7 +810,9 @@ I found your portfolio and would like to discuss a design project with you.`;
               }}
             />
 
-            {/* FORM */}
+            {/* =================================================
+                FORM
+            ================================================= */}
 
             <form
               onSubmit={(e) => {
@@ -863,33 +825,18 @@ I found your portfolio and would like to discuss a design project with you.`;
                 rounded-[2rem]
                 p-6
                 md:p-10
-                shadow-[0_25px_80px_rgba(0,0,0,0.08)]
+                shadow-[0_20px_60px_rgba(0,0,0,0.07)]
               "
             >
               {/* Orange corner shape */}
 
-              <motion.div
-                initial={{
-                  scale: 0,
-                  opacity: 0,
-                }}
-                whileInView={{
-                  scale: 1,
-                  opacity: 1,
-                }}
-                viewport={{
-                  once: true,
-                }}
-                transition={{
-                  delay: 0.4,
-                  type: "spring",
-                }}
+              <div
                 className="
                   absolute
                   top-0
                   right-0
-                  w-24
-                  h-24
+                  w-20
+                  h-20
                   rounded-bl-[100%]
                   pointer-events-none
                 "
@@ -898,7 +845,7 @@ I found your portfolio and would like to discuss a design project with you.`;
                 }}
               />
 
-              {/* Form header */}
+              {/* FORM HEADER */}
 
               <div className="relative z-10 mb-10">
                 <p
@@ -937,7 +884,9 @@ I found your portfolio and would like to discuss a design project with you.`;
                 </h3>
               </div>
 
-              {/* NAME */}
+              {/* =================================================
+                  NAME
+              ================================================= */}
 
               <div className="relative z-10 mb-6">
                 <label
@@ -961,6 +910,7 @@ I found your portfolio and would like to discuss a design project with you.`;
                   placeholder="Enter your name"
                   value={name}
                   onChange={(e) => setName(e.target.value)}
+                  autoComplete="name"
                   className="
                     w-full
                     bg-[#F5F3EE]
@@ -973,11 +923,14 @@ I found your portfolio and would like to discuss a design project with you.`;
                     focus:ring-2
                     focus:ring-[#FF4D00]/30
                     transition
+                    duration-150
                   "
                 />
               </div>
 
-              {/* EMAIL */}
+              {/* =================================================
+                  EMAIL
+              ================================================= */}
 
               <div className="relative z-10 mb-6">
                 <label
@@ -1001,6 +954,7 @@ I found your portfolio and would like to discuss a design project with you.`;
                   placeholder="Enter your email"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
+                  autoComplete="email"
                   className="
                     w-full
                     bg-[#F5F3EE]
@@ -1013,11 +967,14 @@ I found your portfolio and would like to discuss a design project with you.`;
                     focus:ring-2
                     focus:ring-[#FF4D00]/30
                     transition
+                    duration-150
                   "
                 />
               </div>
 
-              {/* MESSAGE */}
+              {/* =================================================
+                  MESSAGE
+              ================================================= */}
 
               <div className="relative z-10 mb-7">
                 <label
@@ -1053,20 +1010,34 @@ I found your portfolio and would like to discuss a design project with you.`;
                     focus:ring-2
                     focus:ring-[#FF4D00]/30
                     transition
+                    duration-150
                     resize-none
                   "
                 />
               </div>
 
-              {/* BUTTON */}
+              {/* =================================================
+                  BUTTON
+              ================================================= */}
 
               <motion.button
                 type="submit"
-                whileHover={{
-                  scale: 1.02,
-                }}
-                whileTap={{
-                  scale: 0.97,
+                whileHover={
+                  shouldReduceMotion
+                    ? undefined
+                    : {
+                        scale: 1.01,
+                      }
+                }
+                whileTap={
+                  shouldReduceMotion
+                    ? undefined
+                    : {
+                        scale: 0.98,
+                      }
+                }
+                transition={{
+                  duration: 0.12,
                 }}
                 className="
                   relative
@@ -1086,46 +1057,42 @@ I found your portfolio and would like to discuss a design project with you.`;
                   overflow-hidden
                 "
               >
-                {/* Hover orange animation */}
+                {/* Simple hover background */}
 
-                <motion.span
-                  initial={{
-                    x: "-100%",
-                  }}
-                  whileHover={{
-                    x: 0,
-                  }}
-                  transition={{
-                    duration: 0.4,
-                  }}
+                <span
                   className="
                     absolute
                     inset-0
-                    rounded-full
+                    bg-[#FF4D00]
+                    opacity-0
+                    md:group-hover:opacity-100
+                    transition-opacity
+                    duration-150
                   "
-                  style={{
-                    backgroundColor: ORANGE,
-                  }}
                 />
 
                 <FiSend
                   className="
                     relative
                     z-10
-                    group-hover:translate-x-1
-                    transition
+                    md:group-hover:translate-x-1
+                    transition-transform
+                    duration-150
                   "
                 />
 
-                <span className="relative z-10">Send via WhatsApp</span>
+                <span className="relative z-10">
+                  Send via WhatsApp
+                </span>
 
                 <FiArrowUpRight
                   className="
                     relative
                     z-10
-                    group-hover:translate-x-1
-                    group-hover:-translate-y-1
-                    transition
+                    md:group-hover:translate-x-1
+                    md:group-hover:-translate-y-1
+                    transition-transform
+                    duration-150
                   "
                 />
               </motion.button>
