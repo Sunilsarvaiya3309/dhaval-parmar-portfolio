@@ -87,7 +87,7 @@ export default function CurtainIntro({ onFinish }: { onFinish: () => void }) {
 
       {showCurtain && (
         <motion.div
-          className="fixed inset-0 bg-[#f2f0ea] z-[999]"
+          className="fixed inset-0 bg-[#f2f0ea] z-[999] pointer-events-none"
           initial={{
             scaleY: 1,
           }}
@@ -153,7 +153,7 @@ export default function CurtainIntro({ onFinish }: { onFinish: () => void }) {
             DHAVAL PARMAR SVG
         ======================================= */}
 
-        <motion.svg
+        <svg
           xmlns="http://www.w3.org/2000/svg"
           viewBox="0 0 800 180"
           className="w-full max-w-[20rem] sm:max-w-[34rem] md:max-w-[45rem] h-auto"
@@ -190,13 +190,10 @@ export default function CurtainIntro({ onFinish }: { onFinish: () => void }) {
             initial="hidden"
             animate="visible"
             variants={strokeVariants}
-            style={{
-              filter: "drop-shadow(0 0 8px rgba(255,77,0,0.18))",
-            }}
           >
             DHAVAL PARMAR
           </motion.text>
-        </motion.svg>
+        </svg>
 
         {/* ======================================
             JOB TITLE

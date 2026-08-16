@@ -120,7 +120,7 @@ const education = [
     year: "2020 — 2021",
     degree: "Higher Secondary Certificate",
     university: "Shree Gyanguru Vidhyapeeth",
-    location: "Bhavnagar, Gujarat, India",
+    location: "Bhavnagar, Gujarat",
     desc: "Completed higher secondary education while developing communication, analytical and creative thinking skills.",
     skills: ["Communication", "Creative Thinking", "Analysis"],
   },
