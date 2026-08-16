@@ -99,7 +99,7 @@ const experiences = [
 const education = [
   {
     id: "01",
-    year: "2021 — 2024",
+    year: "2024 — 2025",
     degree: "Digital Content Creation",
     university: "Arena Animation",
     location: "C.G. Road, Ahmedabad",
@@ -108,19 +108,19 @@ const education = [
   },
   {
     id: "02",
-    year: "2020 — 2021",
+    year: "2021 — 2024",
     degree: "Bachelor of Computer Applications",
     university: "L.P. Savani Satuababa B.C.A College",
-    location: "Palitana, Gujarat",
+    location: "Palitana, Bhavnagar, Gujarat",
     desc: "Studied computer applications and developed a foundation in technology, digital tools and computer-based creative workflows.",
     skills: ["Computer Applications", "Technology", "Digital Skills"],
   },
   {
     id: "03",
-    year: "2018 — 2019",
+    year: "2020 — 2021",
     degree: "Higher Secondary Certificate",
     university: "Shree Gyanguru Vidhyapeeth",
-    location: "Gujarat, India",
+    location: "Bhavnagar, Gujarat, India",
     desc: "Completed higher secondary education while developing communication, analytical and creative thinking skills.",
     skills: ["Communication", "Creative Thinking", "Analysis"],
   },
