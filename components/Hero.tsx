@@ -149,7 +149,7 @@ export default function Hero() {
         variants={container}
         initial="hidden"
         animate="show"
-        className="relative z-10 min-h-screen max-w-[1500px] mx-auto px-6 md:px-10 lg:px-16 pt-32 pb-16 flex items-center"
+        className="relative z-10 min-h-screen max-w-[1500px] mx-auto px-6 md:px-10 lg:px-16 pt-32 pb-20 flex items-center"
       >
         <div className="w-full grid grid-cols-1 lg:grid-cols-[1.1fr_0.9fr] gap-12 lg:gap-20 items-center">
           {/* =================================
@@ -259,7 +259,7 @@ export default function Hero() {
             </motion.div>
 
             {/* Experience */}
-            <motion.div
+            {/* <motion.div
               variants={item}
               className="mt-12 flex flex-wrap items-center gap-8"
             >
@@ -290,7 +290,7 @@ export default function Hero() {
                   Design Tools
                 </div>
               </div>
-            </motion.div>
+            </motion.div> */}
           </div>
 
           {/* =================================
@@ -430,7 +430,7 @@ export default function Hero() {
           delay: 1.5,
           duration: 0.6,
         }}
-        className="absolute bottom-8 left-6 md:left-10 flex items-center gap-3"
+        className="absolute bottom-6 left-6 md:left-10 flex items-center gap-3"
       >
         <div className="w-8 h-12 rounded-full border border-black/20 flex justify-center pt-2">
           <motion.div

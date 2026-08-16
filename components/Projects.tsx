@@ -10,6 +10,37 @@ import {
   FiChevronRight,
   FiLayers,
 } from "react-icons/fi";
+import image1 from "../public/profile/images/image-gallary (1).jpeg";
+import image2 from "../public/profile/images/image-gallary (2).jpeg";
+import image3 from "../public/profile/images/image-gallary (3).jpeg";
+import image4 from "../public/profile/images/image-gallary (4).jpeg";
+import image5 from "../public/profile/images/image-gallary (5).jpeg";
+import image6 from "../public/profile/images/image-gallary (6).jpeg";
+import image7 from "../public/profile/images/image-gallary (7).jpeg";
+import image8 from "../public/profile/images/image-gallary (8).jpeg";
+import image9 from "../public/profile/images/image-gallary (9).jpeg";
+import image10 from "../public/profile/images/image-gallary (10).jpeg";
+import image11 from "../public/profile/images/image-gallary (11).jpeg";
+import image12 from "../public/profile/images/image-gallary (12).jpeg";
+import image13 from "../public/profile/images/image-gallary (13).jpeg";
+import image14 from "../public/profile/images/image-gallary (14).jpeg";
+import image15 from "../public/profile/images/image-gallary (15).jpeg";
+import image16 from "../public/profile/images/image-gallary (16).jpeg";
+import image17 from "../public/profile/images/image-gallary (17).jpeg";
+import image18 from "../public/profile/images/image-gallary (18).jpeg";
+import image19 from "../public/profile/images/image-gallary (19).jpeg";
+import image20 from "../public/profile/images/image-gallary (20).jpeg";
+import image21 from "../public/profile/images/image-gallary (21).jpeg";
+import image22 from "../public/profile/images/image-gallary (22).jpeg";
+import image23 from "../public/profile/images/image-gallary (23).jpeg";
+import image24 from "../public/profile/images/image-gallary (24).jpeg";
+import image25 from "../public/profile/images/image-gallary (25).jpeg";
+import image26 from "../public/profile/images/image-gallary (26).jpeg";
+import image27 from "../public/profile/images/image-gallary (27).jpeg";
+import image28 from "../public/profile/images/image-gallary (28).jpeg";
+import image29 from "../public/profile/images/image-gallary (29).jpeg";
+import image30 from "../public/profile/images/image-gallary (30).jpeg";
+import image31 from "../public/profile/images/image-gallary (31).jpeg";
 
 const ORANGE = "#FF4D00";
 const BLACK = "#050505";
@@ -22,7 +53,7 @@ const BORDER = "#D9D6CF";
 ========================================================= */
 
 interface GalleryImage {
-  path: string;
+  path: any;
   title: string;
 }
 
@@ -48,22 +79,19 @@ const projects: Project[] = [
     category: "Brand Identity",
     description:
       "A collection of logo concepts and visual identities created to give brands a distinctive, memorable and professional presence.",
-
     services: ["Logo Design", "Visual Identity", "Brand Direction"],
 
     gallery: [
-      {
-        path: "/profile/images/image.jpg",
-        title: "Brand Identity",
-      },
-      {
-        path: "/profile/images/image1.jpg",
-        title: "Logo Exploration",
-      },
-      {
-        path: "/profile/images/image2.jpg",
-        title: "Brand Mark",
-      },
+      { path: image18, title: "Brand Identity 01" },
+      { path: image19, title: "Brand Identity 02" },
+      { path: image21, title: "Brand Identity 03" },
+      { path: image26, title: "Brand Identity 04" },
+      { path: image27, title: "Brand Identity 05" },
+      { path: image29, title: "Brand Identity 06" },
+      { path: image30, title: "Brand Identity 07" },
+      { path: image16, title: "Brand Identity 08" },
+      { path: image25, title: "Brand Identity 09" },
+      { path: image23, title: "Brand Identity 10" },
     ],
 
     link: "#",
@@ -76,22 +104,19 @@ const projects: Project[] = [
     category: "Content Design",
     description:
       "Creative social media visuals designed to communicate ideas clearly while maintaining a strong and consistent visual language.",
-
     services: ["Social Media", "Campaign Design", "Visual Content"],
 
     gallery: [
-      {
-        path: "/profile/images/image3.jpg",
-        title: "Social Campaign",
-      },
-      {
-        path: "/profile/images/image4.jpg",
-        title: "Instagram Visual",
-      },
-      {
-        path: "/profile/images/image5.jpg",
-        title: "Campaign Artwork",
-      },
+      { path: image1, title: "Social Media 01" },
+      { path: image2, title: "Social Media 02" },
+      { path: image3, title: "Social Media 03" },
+      { path: image4, title: "Social Media 04" },
+      { path: image5, title: "Social Media 05" },
+      { path: image6, title: "Social Media 06" },
+      { path: image7, title: "Social Media 07" },
+      { path: image8, title: "Social Media 08" },
+      { path: image9, title: "Social Media 09" },
+      { path: image10, title: "Social Media 10" },
     ],
 
     link: "#",
@@ -103,28 +128,25 @@ const projects: Project[] = [
     category: "Graphic Design",
     description:
       "Experimental visual compositions combining typography, colour and imagery to create engaging digital experiences.",
-
     services: ["Graphic Design", "Art Direction", "Creative Design"],
 
     gallery: [
-      {
-        path: "/profile/images/WhatsApp Image 2026-08-10 at 10.15.27 PM (3).jpg",
-        title: "Creative Design",
-      },
-      {
-        path: "/profile/images/WhatsApp Image 2026-08-10 at 10.15.27 PM (4).jpg",
-        title: "Visual Composition",
-      },
-      {
-        path: "/profile/images/WhatsApp Image 2026-08-10 at 10.15.28 PM.jpg",
-        title: "Brand Visual",
-      },
+      { path: image11, title: "Creative Visual 01" },
+      { path: image12, title: "Creative Visual 02" },
+      { path: image13, title: "Creative Visual 03" },
+      { path: image14, title: "Creative Visual 04" },
+      { path: image15, title: "Creative Visual 05" },
+      { path: image17, title: "Creative Visual 06" },
+      { path: image20, title: "Creative Visual 07" },
+      { path: image22, title: "Creative Visual 08" },
+      { path: image24, title: "Creative Visual 09" },
+      { path: image28, title: "Creative Visual 10" },
+      { path: image31, title: "Creative Visual 11" },
     ],
 
     link: "#",
   },
 ];
-
 /* =========================================================
    COMPONENT
 ========================================================= */

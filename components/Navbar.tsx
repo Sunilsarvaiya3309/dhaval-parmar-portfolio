@@ -381,7 +381,7 @@ export default function Navbar() {
 
                         {/* LinkedIn */}
                         <a
-                          href="#"
+                          href="https://www.linkedin.com/in/dhaval-parmar-284900307?utm_source=share_via&utm_content=profile&utm_medium=member_ios"
                           target="_blank"
                           rel="noopener noreferrer"
                           className="flex items-center gap-3 border border-black/20 rounded-full px-5 py-3 hover:bg-black hover:text-white transition-all duration-300"

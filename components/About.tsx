@@ -20,7 +20,7 @@ const stats = [
     id: "02",
     number: 1300,
     suffix: "+",
-    title: "Logo Design Clients",
+    title: "Satisfied Clients",
   },
   {
     id: "03",
@@ -151,7 +151,7 @@ function AnimatedTitle({
   orange?: boolean;
 }) {
   return (
-    <h2 className="text-3xl sm:text-5xl font-black tracking-tight mb-8">
+    <h2 className="text-3xl sm:text-5xl font-black tracking-tight mb-8 overflow-visible">
       {children.split("").map((char, index) => (
         <motion.span
           key={index}
@@ -436,7 +436,7 @@ export default function About() {
                     {card.title}
                   </h3>
 
-                  <p className="text-gray-400 text-sm leading-relaxed">
+                  <p className="text-gray-400 text-sm line-clamp-4 leading-relaxed">
                     {card.text}
                   </p>
                 </div>

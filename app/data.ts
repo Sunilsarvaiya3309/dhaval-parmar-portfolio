@@ -35,7 +35,7 @@ export const navLinks = [
 ];
 
 export const stats = [
-  { value: 1300, suffix: "+", label: "Logo Design Clients" },
+  { value: 1300, suffix: "+", label: "Satisfied Clients" },
   { value: 2, suffix: "+", label: "Years Experience" },
   { value: 1000, suffix: "+", label: "Designs Delivered" },
   { value: 100, suffix: "%", label: "Creative Focus" },
