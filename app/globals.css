@@ -10,24 +10,20 @@
   --color-foreground: var(--foreground);
 }
 
-/* Body style */
 body {
   background: #000;
   color: white;
   font-family: var(--font-main);
 }
 
-/* Heading font */
 .heading-font {
   font-family: var(--font-main);
 }
 
-/* Code font */
 .code-font {
   font-family: var(--font-mono);
 }
 
-/* Grid background */
 .grid-hover-bg {
   position: absolute;
   inset: 0;
@@ -36,15 +32,28 @@ body {
   display: grid;
   grid-template-columns: repeat(20, 1fr);
   grid-template-rows: repeat(20, 1fr);
+
+  pointer-events: none;
 }
 
 .grid-box {
   border: 1px solid rgba(255, 0, 0, 0.08);
-  backdrop-filter: blur(1px);
-  will-change: transform;
 }
 
-.grid-box:hover {
-  background: rgba(228, 138, 138, 0.6);
-  box-shadow: 0 0 20px rgb(217, 106, 106);
+@media (max-width: 768px) {
+  .grid-hover-bg {
+    grid-template-columns: repeat(10, 1fr);
+    grid-template-rows: repeat(10, 1fr);
+  }
+}
+
+@media (hover: hover) {
+  .grid-box {
+    pointer-events: auto;
+  }
+
+  .grid-box:hover {
+    background: rgba(228, 138, 138, 0.6);
+    box-shadow: 0 0 20px rgb(217, 106, 106);
+  }
 }
