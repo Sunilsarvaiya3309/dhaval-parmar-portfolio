@@ -150,42 +150,65 @@ function AnimatedTitle({
   children: string;
   orange?: boolean;
 }) {
+  const words = children.split(" ");
+
   return (
-    <h2 className="text-3xl sm:text-5xl font-black tracking-tight mb-8 overflow-visible">
-      {children.split("").map((char, index) => (
-        <motion.span
-          key={index}
-          initial={{
-            opacity: 0,
-            y: 25,
-          }}
-          whileInView={{
-            opacity: 1,
-            y: 0,
-          }}
-          viewport={{
-            once: true,
-            margin: "-80px",
-          }}
-          transition={{
-            delay: index * 0.035,
-            duration: 0.4,
-          }}
-          whileHover={{
-            y: -6,
-            color: "#ff4d00",
-          }}
-          className={
-            orange ? "inline-block text-[#ff4d00]" : "inline-block text-black"
-          }
+    <h2
+      className="
+        text-3xl sm:text-5xl
+        font-black
+        tracking-tight
+        leading-[1.15]
+        mb-8
+        overflow-visible
+        flex flex-wrap
+      "
+    >
+      {words.map((word, wordIndex) => (
+        <span
+          key={`${word}-${wordIndex}`}
+          className="inline-flex whitespace-nowrap"
         >
-          {char === " " ? "\u00A0" : char}
-        </motion.span>
+          {word.split("").map((char, charIndex) => (
+            <motion.span
+              key={`${wordIndex}-${charIndex}`}
+              initial={{
+                opacity: 0,
+                y: 25,
+              }}
+              whileInView={{
+                opacity: 1,
+                y: 0,
+              }}
+              viewport={{
+                once: true,
+                margin: "-80px",
+              }}
+              transition={{
+                delay: (wordIndex * 10 + charIndex) * 0.035,
+                duration: 0.4,
+              }}
+              whileHover={{
+                y: -6,
+                color: "#ff4d00",
+              }}
+              className={`inline-block ${
+                orange ? "text-[#ff4d00]" : "text-black"
+              }`}
+            >
+              {char}
+            </motion.span>
+          ))}
+
+          {/* Real space between words */}
+          {wordIndex < words.length - 1 && (
+            <span className="inline-block w-[0.3em]" />
+          )}
+        </span>
       ))}
     </h2>
   );
 }
-
 // ==========================================
 // MAIN COMPONENT
 // ==========================================
@@ -423,7 +446,7 @@ export default function About() {
                 whileHover={{
                   y: -8,
                 }}
-                className="relative min-w-[250px] sm:min-w-[300px] md:min-w-[340px] bg-black text-white p-7 sm:p-8 flex flex-col justify-between min-h-[260px] overflow-hidden"
+                className="group relative min-w-[250px] sm:min-w-[300px] md:min-w-[340px] bg-black text-white p-7 sm:p-8 flex flex-col justify-between min-h-[260px] overflow-hidden"
               >
                 {/* Number */}
 

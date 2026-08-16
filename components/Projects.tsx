@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Image from "next/image";
 import { motion, AnimatePresence } from "framer-motion";
 import {
@@ -165,6 +165,18 @@ export default function Projects() {
     setSelectedImage(index);
   };
 
+  useEffect(() => {
+    if (selectedProject) {
+      document.body.style.overflow = "hidden";
+    } else {
+      document.body.style.overflow = "";
+    }
+
+    return () => {
+      document.body.style.overflow = "";
+    };
+  }, [selectedProject]);
+
   /* =======================================================
      CLOSE GALLERY
   ======================================================= */
@@ -219,55 +231,38 @@ export default function Projects() {
         {/* Background glow */}
 
         <div className="absolute inset-0 pointer-events-none overflow-hidden">
-          <motion.div
-            animate={{
-              scale: [1, 1.1, 1],
-              opacity: [0.04, 0.08, 0.04],
-            }}
-            transition={{
-              duration: 8,
-              repeat: Infinity,
-              ease: "easeInOut",
-            }}
+          <div
             className="
-              absolute
-              -top-40
-              -right-40
-              w-[500px]
-              h-[500px]
-              rounded-full
-              blur-[120px]
-            "
+      absolute
+      -top-40
+      -right-40
+      w-[500px]
+      h-[500px]
+      rounded-full
+      blur-[120px]
+      opacity-[0.05]
+    "
             style={{
               backgroundColor: ORANGE,
             }}
           />
 
-          <motion.div
-            animate={{
-              scale: [1, 1.15, 1],
-              opacity: [0.025, 0.06, 0.025],
-            }}
-            transition={{
-              duration: 10,
-              repeat: Infinity,
-              ease: "easeInOut",
-            }}
+          <div
             className="
-              absolute
-              -bottom-60
-              -left-60
-              w-[500px]
-              h-[500px]
-              rounded-full
-              blur-[120px]
-            "
+      absolute
+      -bottom-60
+      -left-60
+      w-[500px]
+      h-[500px]
+      rounded-full
+      blur-[120px]
+      opacity-[0.04]
+    "
             style={{
               backgroundColor: ORANGE,
             }}
           />
         </div>
-
         {/* ===================================================
             CONTENT
         =================================================== */}
